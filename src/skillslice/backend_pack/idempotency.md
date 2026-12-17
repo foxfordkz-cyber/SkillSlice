@@ -1,0 +1,1 @@
+Scope Idempotency-Key by tenant and operation. Store a request fingerprint and result under a database uniqueness constraint; reject reuse with a different request as conflict. Store key retention as a documented team setting. Run parallel sandbox requests and assert a single durable business effect.

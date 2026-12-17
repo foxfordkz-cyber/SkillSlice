@@ -1,0 +1,1 @@
+Write a copy-pastable quickstart with expected output and one troubleshooting case. Explain the system boundary and where a new contributor should start. Avoid claims not supported by a test or measurement. Include the license, contribution rules, supported scope and known gaps.

@@ -1,0 +1,1 @@
+Split a breaking schema change into expand, migrate, validate, and contract phases. Document which old and new app versions can operate at each phase. Surface locking and backfill risks. Add checks for rollback readiness and for removal of compatibility code.

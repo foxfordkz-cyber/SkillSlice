@@ -1,0 +1,1 @@
+Identify operations that must tolerate repeated submissions. Specify key scope, expiration, request matching, and conflict responses. Test two concurrent submissions with the same key plus a reuse with changed input. Explain what happens when the client times out after commit.

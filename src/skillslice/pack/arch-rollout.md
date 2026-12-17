@@ -1,0 +1,1 @@
+Define release cohorts, health gates, monitoring owner, and maximum observation time. Identify irreversible operations before choosing rollback commands or compatibility switches. Run the change against a representative staging dataset. Keep a decision checklist for pausing, rolling back, or continuing.

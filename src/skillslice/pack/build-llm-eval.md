@@ -1,0 +1,1 @@
+Define the expected outcome and failure classes before choosing the model. Freeze a holdout set, baseline and scoring rubric. Compare under matching inputs and budgets and report sampled errors by type. Do not infer production accuracy from a few curated prompts.

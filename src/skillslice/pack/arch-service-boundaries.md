@@ -1,0 +1,1 @@
+Map capabilities to service owners and list which service owns each record. Draw calls crossing boundaries and name their latency and failure expectations. Flag shared writes and cyclic calls. Produce one incremental boundary change with a migration and verification plan.

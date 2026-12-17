@@ -1,0 +1,1 @@
+List destinations, counterparties, end uses, product characteristics, and decision date. Identify applicable jurisdictions and consult official trade-control sources. Record unresolved classification or authorization questions and stop restricted work pending qualified counsel; do not propose workarounds.

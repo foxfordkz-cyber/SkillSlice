@@ -1,0 +1,1 @@
+Capture an identified slow read with representative parameters and row counts. Inspect estimates, joins, sorts, and index use using disposable data where execution is involved. Compare one alternative with measured outcomes and maintenance cost. Keep a regression check for skewed distributions.

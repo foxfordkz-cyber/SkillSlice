@@ -1,0 +1,1 @@
+Freeze task fixtures, quality gates and cost constraints before swapping models. Version prompts and tool schemas. Test unavailable or degraded provider behavior and document rollback. Report results by task family and note where output formatting, not reasoning, explains differences.

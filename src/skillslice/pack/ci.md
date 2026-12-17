@@ -1,0 +1,1 @@
+Run formatting, lint, tests and a build from a clean checkout. Give CI minimal permissions, pin dependencies according to your update policy and do not expose secrets to untrusted forks. Run service-dependent integration tests with disposable data. Keep local verification commands aligned with CI.

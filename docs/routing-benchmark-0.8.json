@@ -1,0 +1,247 @@
+{
+  "fixture_sha256": "525ac335a6642cc5471049472722e7475f635f916eb41da29d0d625f26ef6c73",
+  "metrics": {
+    "any_signal": {
+      "correct_positive": 12,
+      "wrong_positive": 0,
+      "positive_abstentions": 0,
+      "negative_false_suggestions": 6,
+      "positive_count": 12,
+      "negative_count": 12
+    },
+    "two_signal_before_exclusion": {
+      "correct_positive": 12,
+      "wrong_positive": 0,
+      "positive_abstentions": 0,
+      "negative_false_suggestions": 0,
+      "positive_count": 12,
+      "negative_count": 12
+    },
+    "two_signal_gate": {
+      "correct_positive": 12,
+      "wrong_positive": 0,
+      "positive_abstentions": 0,
+      "negative_false_suggestions": 0,
+      "positive_count": 12,
+      "negative_count": 12
+    }
+  },
+  "rows": [
+    {
+      "lang": "en",
+      "kind": "positive",
+      "query": "An event gets delivered twice after a worker retry. How should we design the replay?",
+      "expected": "reliable-events",
+      "two_signal_before_exclusion": "reliable-events",
+      "any_signal": "reliable-events",
+      "two_signal_gate": "reliable-events"
+    },
+    {
+      "lang": "ru",
+      "kind": "positive",
+      "query": "При повторе письма событие в очереди обрабатывается дважды, нужен безопасный вариант.",
+      "expected": "reliable-events",
+      "two_signal_before_exclusion": "reliable-events",
+      "any_signal": "reliable-events",
+      "two_signal_gate": "reliable-events"
+    },
+    {
+      "lang": "en",
+      "kind": "positive",
+      "query": "The schema migration can't break an old client still in the field.",
+      "expected": "compatible-migration",
+      "two_signal_before_exclusion": "compatible-migration",
+      "any_signal": "compatible-migration",
+      "two_signal_gate": "compatible-migration"
+    },
+    {
+      "lang": "ru",
+      "kind": "positive",
+      "query": "Нужна миграция схемы; проверь совместимость со старым клиентом.",
+      "expected": "compatible-migration",
+      "two_signal_before_exclusion": "compatible-migration",
+      "any_signal": "compatible-migration",
+      "two_signal_gate": "compatible-migration"
+    },
+    {
+      "lang": "ru",
+      "kind": "positive",
+      "query": "Проверь изоляцию арендаторов. Логи не должны раскрывать чужие записи.",
+      "expected": "tenant-log-review",
+      "two_signal_before_exclusion": "tenant-log-review",
+      "any_signal": "tenant-log-review",
+      "two_signal_gate": "tenant-log-review"
+    },
+    {
+      "lang": "en",
+      "kind": "positive",
+      "query": "Tenant separation is required and audit logs should be redacted.",
+      "expected": "tenant-log-review",
+      "two_signal_before_exclusion": "tenant-log-review",
+      "any_signal": "tenant-log-review",
+      "two_signal_gate": "tenant-log-review"
+    },
+    {
+      "lang": "en",
+      "kind": "positive",
+      "query": "We accept upload requests; plan rotation of storage credentials.",
+      "expected": "safe-upload",
+      "two_signal_before_exclusion": "safe-upload",
+      "any_signal": "safe-upload",
+      "two_signal_gate": "safe-upload"
+    },
+    {
+      "lang": "kk",
+      "kind": "positive",
+      "query": "Файл жүктеу сервисі үшін сақтау кілтін ауыстыру жоспарын жаса.",
+      "expected": "safe-upload",
+      "two_signal_before_exclusion": "safe-upload",
+      "any_signal": "safe-upload",
+      "two_signal_gate": "safe-upload"
+    },
+    {
+      "lang": "en",
+      "kind": "positive",
+      "query": "Review the open source license before redistribution of a bundled library.",
+      "expected": "oss-redistribution",
+      "two_signal_before_exclusion": "oss-redistribution",
+      "any_signal": "oss-redistribution",
+      "two_signal_gate": "oss-redistribution"
+    },
+    {
+      "lang": "kk",
+      "kind": "positive",
+      "query": "Ашық код кітапханасының лицензиясын тексер, өнімді таратуға дайындап жатырмыз.",
+      "expected": "oss-redistribution",
+      "two_signal_before_exclusion": "oss-redistribution",
+      "any_signal": "oss-redistribution",
+      "two_signal_gate": "oss-redistribution"
+    },
+    {
+      "lang": "en",
+      "kind": "positive",
+      "query": "Design synthetic clinic records for QA, no identifiable information.",
+      "expected": "medical-data",
+      "two_signal_before_exclusion": "medical-data",
+      "any_signal": "medical-data",
+      "two_signal_gate": "medical-data"
+    },
+    {
+      "lang": "kk",
+      "kind": "positive",
+      "query": "Емхана жүйесін тексеру үшін жасанды тест деректерін дайында.",
+      "expected": "medical-data",
+      "two_signal_before_exclusion": "medical-data",
+      "any_signal": "medical-data",
+      "two_signal_gate": "medical-data"
+    },
+    {
+      "lang": "ru",
+      "kind": "ambiguous",
+      "query": "Посмотри лицензии.",
+      "expected": null,
+      "two_signal_before_exclusion": null,
+      "any_signal": "oss-redistribution",
+      "two_signal_gate": null
+    },
+    {
+      "lang": "en",
+      "kind": "ambiguous",
+      "query": "We need to check a migration.",
+      "expected": null,
+      "two_signal_before_exclusion": null,
+      "any_signal": "compatible-migration",
+      "two_signal_gate": null
+    },
+    {
+      "lang": "kk",
+      "kind": "ambiguous",
+      "query": "Емханаға қатысты құжаттарды қарап шық.",
+      "expected": null,
+      "two_signal_before_exclusion": null,
+      "any_signal": "medical-data",
+      "two_signal_gate": null
+    },
+    {
+      "lang": "en",
+      "kind": "ambiguous",
+      "query": "Review open source distribution and our clinic synthetic test records.",
+      "expected": null,
+      "two_signal_before_exclusion": null,
+      "any_signal": "medical-data",
+      "two_signal_gate": null
+    },
+    {
+      "lang": "ru",
+      "kind": "ambiguous",
+      "query": "Нужно проверить логи арендаторов и ротацию ключей файлового хранилища.",
+      "expected": null,
+      "two_signal_before_exclusion": null,
+      "any_signal": "safe-upload",
+      "two_signal_gate": null
+    },
+    {
+      "lang": "kk",
+      "kind": "ambiguous",
+      "query": "Қазақша мәтінді қайта жаз. Файл жүктеу кезінде кілтті де ауыстыр.",
+      "expected": null,
+      "two_signal_before_exclusion": null,
+      "any_signal": "kazakh-writing",
+      "two_signal_gate": null
+    },
+    {
+      "lang": "en",
+      "kind": "other",
+      "query": "Write a grocery list for a picnic.",
+      "expected": null,
+      "two_signal_before_exclusion": null,
+      "any_signal": null,
+      "two_signal_gate": null
+    },
+    {
+      "lang": "kk",
+      "kind": "other",
+      "query": "Кешкі асқа не дайындаған дұрыс?",
+      "expected": null,
+      "two_signal_before_exclusion": null,
+      "any_signal": null,
+      "two_signal_gate": null
+    },
+    {
+      "lang": "ru",
+      "kind": "other",
+      "query": "Выбери три фильма на выходные.",
+      "expected": null,
+      "two_signal_before_exclusion": null,
+      "any_signal": null,
+      "two_signal_gate": null
+    },
+    {
+      "lang": "en",
+      "kind": "other",
+      "query": "Which database connection pooling metrics should I plot?",
+      "expected": null,
+      "two_signal_before_exclusion": null,
+      "any_signal": null,
+      "two_signal_gate": null
+    },
+    {
+      "lang": "ru",
+      "kind": "other",
+      "query": "Подготовь структуру README для нового учебного репозитория.",
+      "expected": null,
+      "two_signal_before_exclusion": null,
+      "any_signal": null,
+      "two_signal_gate": null
+    },
+    {
+      "lang": "kk",
+      "kind": "other",
+      "query": "Астанаға келетін пойыздың кестесін қайдан көремін?",
+      "expected": null,
+      "two_signal_before_exclusion": null,
+      "any_signal": null,
+      "two_signal_gate": null
+    }
+  ]
+}

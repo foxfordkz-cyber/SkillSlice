@@ -1,0 +1,1 @@
+Require exactly one Alembic head in the deployable branch. Compare `python -m alembic heads` with the expected revision and explicitly review merge revisions. In a disposable database only, run `python -m alembic upgrade head` from both empty state and the previous release revision; verify API behavior afterward.

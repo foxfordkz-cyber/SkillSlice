@@ -1,0 +1,1 @@
+Write the operator checklist, prerequisites and how to verify a successful handoff. Include deploy, restore and escalation paths with named roles, not personal credentials. Rehearse a failure in an approved environment and record the gaps before declaring another person ready.

@@ -1,0 +1,1 @@
+List cached values, their authoritative sources, freshness requirements, and invalidation triggers. Describe safe behavior when parity fails or the cache is unavailable. Name measurable hit and stale read rates. Verify update and deletion paths before optimizing read throughput.

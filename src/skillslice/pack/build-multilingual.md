@@ -1,0 +1,1 @@
+Verify language fallback, Unicode, text expansion and plural rules using representative examples. Keep internal identifiers stable across translations. Record missing strings and ambiguous phrases for human review. Include at least one keyboard or screen-reader check in the target language.

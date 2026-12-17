@@ -1,0 +1,1 @@
+Identify assets, trust boundaries, privileges, and external input. List how a failure would affect confidentiality, integrity or availability. Prefer least privilege, deny-by-default auth, bounded inputs and careful secret handling. Test rejected access and correct isolation using authorized defensive checks. Document residual risks; never treat a checklist as certification.

@@ -1,0 +1,1 @@
+Identify audience, service type, channels, jurisdiction, and assessment date. Check official applicability rules and referenced technical standards. Translate requirements into testable acceptance criteria, record evidence from assistive-technology checks, and escalate disputed obligations to counsel.

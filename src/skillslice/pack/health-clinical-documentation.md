@@ -1,0 +1,1 @@
+For an administrative document processor, separate quoted text, normalized values and model inferences. Flag unclear dates, units and patient matches for human review. Avoid filling missing clinical information. Keep the traceable source private and do not present summaries as medical advice.

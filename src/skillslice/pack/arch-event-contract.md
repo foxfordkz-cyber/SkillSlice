@@ -1,0 +1,1 @@
+Describe each event's producer, consumers, entity key, version, ordering scope, and redelivery rules. Supply a backwards compatible payload example and schema validation fixtures. State how consumers handle unknown fields, duplicates, and delayed arrival without assuming exact delivery.

@@ -1,0 +1,1 @@
+Model representative request mix, concurrency and data volume. Record hardware, dependencies and warmup. Report latency percentiles, error rate and saturation together. Use a permitted disposable environment and compare the same workload before and after. Label synthetic results as such.

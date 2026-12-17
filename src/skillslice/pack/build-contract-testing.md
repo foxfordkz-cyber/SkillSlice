@@ -1,0 +1,1 @@
+Capture only the cross-service promises a consumer depends on. Put one contract example in each direction and exercise the error shape. Run provider verification against published consumer expectations before release. Define how incompatible transitions are announced and retired.

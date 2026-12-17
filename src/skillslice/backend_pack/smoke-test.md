@@ -1,0 +1,1 @@
+Against an isolated fixture environment, run `python -m pytest -q` and a release smoke path: readiness, create, read, duplicate retry, and expected validation failure. Record actual results and versions. Do not point synthetic tests at production or claim checks that were not run.

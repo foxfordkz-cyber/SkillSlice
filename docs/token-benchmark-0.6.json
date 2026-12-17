@@ -1,0 +1,185 @@
+{
+  "tiktoken_version": "0.14.0",
+  "encodings": {
+    "o200k_base": {
+      "load_all_text": 5463,
+      "schemas": 208,
+      "health_catalog_result": 128,
+      "scenarios": [
+        {
+          "scenario": "api-tests",
+          "selected_text": 174,
+          "manual_curated_text": 118,
+          "single_call_plus_schema": 429,
+          "cache_opt_in_initial_exchange": 270,
+          "repeat_reuse_exchange": 87,
+          "repeat_reload_exchange": 221
+        },
+        {
+          "scenario": "database",
+          "selected_text": 176,
+          "manual_curated_text": 176,
+          "single_call_plus_schema": 429,
+          "cache_opt_in_initial_exchange": 266,
+          "repeat_reuse_exchange": 80,
+          "repeat_reload_exchange": 221
+        },
+        {
+          "scenario": "privacy",
+          "selected_text": 128,
+          "manual_curated_text": 128,
+          "single_call_plus_schema": 378,
+          "cache_opt_in_initial_exchange": 218,
+          "repeat_reuse_exchange": 83,
+          "repeat_reload_exchange": 170
+        },
+        {
+          "scenario": "production-release",
+          "selected_text": 300,
+          "manual_curated_text": 300,
+          "single_call_plus_schema": 562,
+          "cache_opt_in_initial_exchange": 399,
+          "repeat_reuse_exchange": 84,
+          "repeat_reload_exchange": 354
+        },
+        {
+          "scenario": "defensive-authorization",
+          "selected_text": 107,
+          "manual_curated_text": 107,
+          "single_call_plus_schema": 359,
+          "cache_opt_in_initial_exchange": 191,
+          "repeat_reuse_exchange": 78,
+          "repeat_reload_exchange": 151
+        },
+        {
+          "scenario": "contract-research",
+          "selected_text": 119,
+          "manual_curated_text": 119,
+          "single_call_plus_schema": 371,
+          "cache_opt_in_initial_exchange": 204,
+          "repeat_reuse_exchange": 79,
+          "repeat_reload_exchange": 163
+        },
+        {
+          "scenario": "medical-fixtures",
+          "selected_text": 176,
+          "manual_curated_text": 176,
+          "single_call_plus_schema": 431,
+          "cache_opt_in_initial_exchange": 269,
+          "repeat_reuse_exchange": 84,
+          "repeat_reload_exchange": 223
+        },
+        {
+          "scenario": "kazakh-writing",
+          "selected_text": 193,
+          "manual_curated_text": 193,
+          "single_call_plus_schema": 449,
+          "cache_opt_in_initial_exchange": 285,
+          "repeat_reuse_exchange": 83,
+          "repeat_reload_exchange": 241
+        },
+        {
+          "scenario": "documentation",
+          "selected_text": 120,
+          "manual_curated_text": 120,
+          "single_call_plus_schema": 370,
+          "cache_opt_in_initial_exchange": 209,
+          "repeat_reuse_exchange": 82,
+          "repeat_reload_exchange": 162
+        }
+      ],
+      "median_saved_vs_all_including_schema_pct": 92.1,
+      "median_saved_repeat_exchange_pct": 60.6
+    },
+    "cl100k_base": {
+      "load_all_text": 5672,
+      "schemas": 195,
+      "health_catalog_result": 130,
+      "scenarios": [
+        {
+          "scenario": "api-tests",
+          "selected_text": 174,
+          "manual_curated_text": 118,
+          "single_call_plus_schema": 415,
+          "cache_opt_in_initial_exchange": 269,
+          "repeat_reuse_exchange": 86,
+          "repeat_reload_exchange": 220
+        },
+        {
+          "scenario": "database",
+          "selected_text": 176,
+          "manual_curated_text": 176,
+          "single_call_plus_schema": 415,
+          "cache_opt_in_initial_exchange": 264,
+          "repeat_reuse_exchange": 78,
+          "repeat_reload_exchange": 220
+        },
+        {
+          "scenario": "privacy",
+          "selected_text": 129,
+          "manual_curated_text": 129,
+          "single_call_plus_schema": 365,
+          "cache_opt_in_initial_exchange": 218,
+          "repeat_reuse_exchange": 82,
+          "repeat_reload_exchange": 170
+        },
+        {
+          "scenario": "production-release",
+          "selected_text": 302,
+          "manual_curated_text": 302,
+          "single_call_plus_schema": 550,
+          "cache_opt_in_initial_exchange": 400,
+          "repeat_reuse_exchange": 83,
+          "repeat_reload_exchange": 355
+        },
+        {
+          "scenario": "defensive-authorization",
+          "selected_text": 107,
+          "manual_curated_text": 107,
+          "single_call_plus_schema": 345,
+          "cache_opt_in_initial_exchange": 189,
+          "repeat_reuse_exchange": 76,
+          "repeat_reload_exchange": 150
+        },
+        {
+          "scenario": "contract-research",
+          "selected_text": 119,
+          "manual_curated_text": 119,
+          "single_call_plus_schema": 357,
+          "cache_opt_in_initial_exchange": 203,
+          "repeat_reuse_exchange": 78,
+          "repeat_reload_exchange": 162
+        },
+        {
+          "scenario": "medical-fixtures",
+          "selected_text": 178,
+          "manual_curated_text": 178,
+          "single_call_plus_schema": 420,
+          "cache_opt_in_initial_exchange": 270,
+          "repeat_reuse_exchange": 83,
+          "repeat_reload_exchange": 225
+        },
+        {
+          "scenario": "kazakh-writing",
+          "selected_text": 319,
+          "manual_curated_text": 319,
+          "single_call_plus_schema": 562,
+          "cache_opt_in_initial_exchange": 411,
+          "repeat_reuse_exchange": 83,
+          "repeat_reload_exchange": 367
+        },
+        {
+          "scenario": "documentation",
+          "selected_text": 120,
+          "manual_curated_text": 120,
+          "single_call_plus_schema": 356,
+          "cache_opt_in_initial_exchange": 208,
+          "repeat_reuse_exchange": 81,
+          "repeat_reload_exchange": 161
+        }
+      ],
+      "median_saved_vs_all_including_schema_pct": 92.7,
+      "median_saved_repeat_exchange_pct": 60.9
+    }
+  }
+}

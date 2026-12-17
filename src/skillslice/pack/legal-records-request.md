@@ -1,0 +1,1 @@
+Authenticate the request using a trusted process and record receipt time without exposing personal data. Identify jurisdiction and verify applicable rights and deadlines in official sources. Map custodians, exclusions, and review owners; refer disputed scope or sensitive disclosures to counsel.

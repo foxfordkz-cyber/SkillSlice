@@ -1,0 +1,101 @@
+{
+  "api-contract": {
+    "skills": [
+      "tenant-access",
+      "idempotency",
+      "smoke-test"
+    ],
+    "description": "Build a typed FastAPI contract with owned access and stable error responses.",
+    "signals": [
+      [
+        "fastapi",
+        "http",
+        "api"
+      ],
+      [
+        "contract",
+        "schema",
+        "status code",
+        "errors"
+      ]
+    ]
+  },
+  "postgres-migration": {
+    "skills": [
+      "expand-contract",
+      "ddl-locks",
+      "postgres-invariants"
+    ],
+    "description": "Review a PostgreSQL/Alembic migration using the team's release rules.",
+    "signals": [
+      [
+        "postgres",
+        "postgresql",
+        "alembic",
+        "database"
+      ],
+      [
+        "migration",
+        "ddl",
+        "backfill"
+      ]
+    ]
+  },
+  "event-delivery": {
+    "skills": [
+      "worker-shutdown",
+      "telemetry"
+    ],
+    "description": "Review an async worker or outbox for duplicate events and safe recovery.",
+    "signals": [
+      [
+        "worker",
+        "outbox",
+        "queue"
+      ],
+      [
+        "retry",
+        "duplicate",
+        "idempotency"
+      ]
+    ]
+  },
+  "redis-reliability": {
+    "skills": [
+      "redis-cache",
+      "telemetry"
+    ],
+    "description": "Review Redis caching and protection against unsafe retries.",
+    "signals": [
+      [
+        "redis",
+        "cache"
+      ],
+      [
+        "ttl",
+        "stampede",
+        "invalidation"
+      ]
+    ]
+  },
+  "production-release": {
+    "skills": [
+      "release-gate",
+      "recovery",
+      "ddl-locks"
+    ],
+    "description": "Verify safety and rollback before releasing the backend.",
+    "signals": [
+      [
+        "release",
+        "deploy",
+        "rollout"
+      ],
+      [
+        "rollback",
+        "gate",
+        "smoke test"
+      ]
+    ]
+  }
+}

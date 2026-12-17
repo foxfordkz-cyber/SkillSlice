@@ -1,0 +1,268 @@
+{
+  "reliable-events": {
+    "skills": [
+      "arch-outbox",
+      "arch-idempotency"
+    ],
+    "description": "Design retry-safe event delivery with a transactional outbox and idempotency.",
+    "signals": [
+      [
+        "event*",
+        "outbox",
+        "queue",
+        "событи*",
+        "очеред*",
+        "оқиға*",
+        "хабарлама*"
+      ],
+      [
+        "retry",
+        "retries",
+        "duplicate*",
+        "idempoten*",
+        "повтор*",
+        "дубли*",
+        "қайтала*"
+      ]
+    ],
+    "context_guard": [
+      "outbox",
+      "worker*",
+      "queue*",
+      "broker*",
+      "webhook*",
+      "message bus",
+      "transaction*",
+      "kafka",
+      "rabbitmq",
+      "idempoten*",
+      "обработчик*",
+      "очеред*",
+      "воркер*",
+      "брокер*",
+      "транзакц*",
+      "идемпотент*",
+      "кезек*",
+      "транзакци*",
+      "хабар жеткіз*"
+    ]
+  },
+  "compatible-migration": {
+    "skills": [
+      "arch-migration-expand",
+      "build-contract-testing"
+    ],
+    "description": "Guide an additive database migration and verify older clients still work.",
+    "signals": [
+      [
+        "migration",
+        "schema",
+        "миграц*",
+        "схем*",
+        "сұлба*",
+        "көшіру"
+      ],
+      [
+        "backward",
+        "old client",
+        "compatib*",
+        "стары* клиент*",
+        "совместим*",
+        "ескі клиент*",
+        "үйлесім*"
+      ]
+    ],
+    "context_guard": []
+  },
+  "tenant-log-review": {
+    "skills": [
+      "secure-tenant-isolation",
+      "secure-log-redaction"
+    ],
+    "description": "Review tenant isolation and redact sensitive data from application logs.",
+    "signals": [
+      [
+        "tenant*",
+        "multitenant",
+        "isolation",
+        "арендатор*",
+        "мультитенант*",
+        "оқшаула*",
+        "тенант*"
+      ],
+      [
+        "log",
+        "logs",
+        "logging",
+        "redact*",
+        "лог*",
+        "журнал*",
+        "жасыр*"
+      ]
+    ],
+    "context_guard": []
+  },
+  "safe-upload": {
+    "skills": [
+      "secure-uploads",
+      "secure-credential-rotation"
+    ],
+    "description": "Review file uploads and storage credential rotation in an authorized system.",
+    "signals": [
+      [
+        "upload*",
+        "object storage",
+        "загрузк*",
+        "хранилищ*",
+        "жүкте*",
+        "қойма*"
+      ],
+      [
+        "credential*",
+        "rotation",
+        "rotate",
+        "ключ*",
+        "ротац*",
+        "кілт*",
+        "ауыстыр*"
+      ]
+    ],
+    "context_guard": []
+  },
+  "oss-redistribution": {
+    "skills": [
+      "legal-oss-license",
+      "legal-evidence"
+    ],
+    "description": "Review distribution and licensing prerequisites against authoritative sources.",
+    "signals": [
+      [
+        "open source",
+        "oss",
+        "license",
+        "лицензи*",
+        "лицензия*",
+        "ашық код"
+      ],
+      [
+        "redistribut*",
+        "distribut*",
+        "release",
+        "публик*",
+        "распростран*",
+        "тарат*",
+        "жарияла*"
+      ]
+    ],
+    "context_guard": []
+  },
+  "vendor-data-review": {
+    "skills": [
+      "legal-data-processing",
+      "legal-retention"
+    ],
+    "description": "Review a vendor's data processing and retention using authoritative sources.",
+    "signals": [
+      [
+        "vendor*",
+        "processor",
+        "supplier",
+        "вендор*",
+        "подрядчик*",
+        "жеткізуш*"
+      ],
+      [
+        "retention",
+        "deletion",
+        "delete",
+        "удален*",
+        "удалён*",
+        "сақтау",
+        "жою"
+      ]
+    ],
+    "context_guard": []
+  },
+  "medical-data": {
+    "skills": [
+      "health-synthetic",
+      "health-access-review"
+    ],
+    "description": "Plan synthetic medical-data fixtures and access review, not diagnosis or treatment.",
+    "signals": [
+      [
+        "clinic*",
+        "hospital",
+        "patient*",
+        "healthcare",
+        "клиник*",
+        "медданн*",
+        "пациент*",
+        "емхана*",
+        "клиника*",
+        "науқас*"
+      ],
+      [
+        "synthetic",
+        "fixture*",
+        "test data",
+        "синтетич*",
+        "фикстур*",
+        "жасанды",
+        "тест дерек*"
+      ]
+    ],
+    "context_guard": []
+  },
+  "kazakh-writing": {
+    "skills": [
+      "write-natural-kk"
+    ],
+    "description": "Rewrite drafts in natural Kazakh while preserving source facts and register.",
+    "signals": [
+      [
+        "kazakh",
+        "казахск*",
+        "казахша",
+        "қазақша",
+        "қазақ тіл*"
+      ],
+      [
+        "rewrite",
+        "rephrase",
+        "edit",
+        "перепиш*",
+        "перефраз*",
+        "қайта жаз*",
+        "мәтін*"
+      ]
+    ],
+    "context_guard": []
+  },
+  "incident-legal-review": {
+    "skills": [
+      "legal-incident-notice"
+    ],
+    "description": "Organize incident notification research and qualified review without drawing legal conclusions.",
+    "signals": [
+      [
+        "incident",
+        "breach",
+        "инцидент*",
+        "утечк*",
+        "оқыс оқиға",
+        "дерек ағып"
+      ],
+      [
+        "legal",
+        "jurisdiction",
+        "notice",
+        "уведомлен*",
+        "юрисдикц*",
+        "хабарлау",
+        "заң*"
+      ]
+    ],
+    "context_guard": []
+  }
+}

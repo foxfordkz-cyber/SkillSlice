@@ -1,0 +1,1 @@
+Make fixtures from invented patients, dates and identifiers. Include missing fields, duplicate records and uncommon formats without copying real cases. Label them synthetic at every export. Verify demos and logs never pull from a live clinical database.

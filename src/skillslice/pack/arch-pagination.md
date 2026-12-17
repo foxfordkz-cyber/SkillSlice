@@ -1,0 +1,1 @@
+Choose a stable sort key and deterministic tie breaker. Specify page bounds and cursor behavior under inserts or deletes. Keep filters and ordering consistent between pages. Test empty pages, boundary ties, and invalid cursors with a disposable dataset.

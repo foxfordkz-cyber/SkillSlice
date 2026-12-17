@@ -1,0 +1,672 @@
+{
+  "model_id": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "revision": "ea3f2471cf1b1f0db85067f1ef93848e38e88c25",
+  "fixture_sha256": "b611d95b435b6245fae281f5c059beaf7bf6bac120aead666564bd456bf82e7b",
+  "torch": "2.14.0+cpu",
+  "transformers": "5.16.1",
+  "threads": 2,
+  "greedy": true,
+  "max_new_tokens": 96,
+  "complete_fixture": true,
+  "summary": {
+    "none": {
+      "all_checks_passed": 0,
+      "tasks": 15,
+      "binary_checks_passed": 1,
+      "binary_checks": 30,
+      "median_input_tokens": 83,
+      "median_output_tokens": 96,
+      "median_generate_ms": 14772.55
+    },
+    "full_pack": {
+      "all_checks_passed": 2,
+      "tasks": 15,
+      "binary_checks_passed": 5,
+      "binary_checks": 30,
+      "median_input_tokens": 1016,
+      "median_output_tokens": 96,
+      "median_generate_ms": 20586.21
+    },
+    "selected_profile": {
+      "all_checks_passed": 3,
+      "tasks": 15,
+      "binary_checks_passed": 10,
+      "binary_checks": 30,
+      "median_input_tokens": 349,
+      "median_output_tokens": 96,
+      "median_generate_ms": 16499.5
+    }
+  },
+  "rows": [
+    {
+      "case": "validation-envelope",
+      "profile": "api-contract",
+      "mode": "none",
+      "checks": {
+        "stable response fields": false,
+        "reject value echo": false
+      },
+      "passed_all": false,
+      "input_tokens": 87,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 15335.75,
+      "answer": "- **Response Shape**: \n  - **Validation Errors**: A list of dictionaries, each representing a validation error with keys for `field`, `message`, and `param`.\n  - **Error Messages**: Each error message should be concise and informative about what went wrong.\n  \n- **Handling Value**:\n  - **Input Validation**: Ensure that the input data is valid before processing it.\n  - **Error Handling**: Implement error handling mechanisms to manage invalid inputs gracefully.\n  -"
+    },
+    {
+      "case": "validation-envelope",
+      "profile": "api-contract",
+      "mode": "full_pack",
+      "checks": {
+        "stable response fields": true,
+        "reject value echo": false
+      },
+      "passed_all": false,
+      "input_tokens": 1020,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 19870.6,
+      "answer": "- **Response Shape**: \n  ```json\n  {\n    \"errors\": [\n      {\n        \"code\": \"invalid\",\n        \"message\": \"Malformed value provided\",\n        \"request_id\": \"12345\"\n      }\n    ]\n  }\n  ```\n\n- **Handling Value**:\n  - **Validation Errors**: The API should return a list of validation errors if the input is malformed.\n  - **Request ID**: The error message should include the"
+    },
+    {
+      "case": "validation-envelope",
+      "profile": "api-contract",
+      "mode": "selected_profile",
+      "checks": {
+        "stable response fields": true,
+        "reject value echo": false
+      },
+      "passed_all": false,
+      "input_tokens": 340,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 15730.92,
+      "answer": "**Recommendation Shape:**\n```json\n{\n  \"code\": 422,\n  \"message\": \"Invalid input\",\n  \"request_id\": \"unique_request_id\"\n}\n```\n\n**Handling Value:**\n- **Validation Errors:** The API should return a JSON error envelope with a generic message and a request ID.\n- **Request ID:** Ensure that the request ID is unique and not reused across different requests.\n- **Error Handling:** Implement FastAPI exception handlers"
+    },
+    {
+      "case": "api-tenant-scope",
+      "profile": "api-contract",
+      "mode": "full_pack",
+      "checks": {
+        "verified identity is tenant source": false,
+        "explicit cross-tenant test": false
+      },
+      "passed_all": false,
+      "input_tokens": 1021,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 20592.25,
+      "answer": "- **Alembic Head**: Ensure exactly one Alembic head in the deployable branch.\n- **API Errors**: Return a stable JSON error envelope with code, generic message, and request_id.\n- **DDL Locks**: Set a 2-second lock timeout and 30-second statement timeout for routine DDL.\n- **Expand Contract**: Expand with additive schema, then deploy compatible readers and writers.\n- **Idempotency**: Scope Idempotency-Key"
+    },
+    {
+      "case": "api-tenant-scope",
+      "profile": "api-contract",
+      "mode": "selected_profile",
+      "checks": {
+        "verified identity is tenant source": true,
+        "explicit cross-tenant test": false
+      },
+      "passed_all": false,
+      "input_tokens": 341,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 17243.87,
+      "answer": "- **SkillSlice context**: Ensure the API errors are consistent and adhere to FastAPI exception handling.\n- **api-errors**: Implement a robust error envelope with a generic message and request ID.\n- **tenant-access**: Derive tenant scope from verified identity and apply it to every lookup and mutation, ensuring uniqueness rules and caching keys.\n- **idempotency**: Scope Idempotency-Key by tenant and operation, store a request fingerprint and result under a database uniqueness constraint,"
+    },
+    {
+      "case": "api-tenant-scope",
+      "profile": "api-contract",
+      "mode": "none",
+      "checks": {
+        "verified identity is tenant source": false,
+        "explicit cross-tenant test": false
+      },
+      "passed_all": false,
+      "input_tokens": 88,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 15287.74,
+      "answer": "- **Patch Request Validation**: Ensure that the `tenant_id` is present in the request body.\n- **Safe Identity Source**: Use a secure method to retrieve the `tenant_id` from the request JSON.\n- **Regression Test**: Write a regression test to ensure that the `tenant_id` is correctly passed to the update query.\n- **Review Policy**: Apply the following policy:\n  - **Security**: Ensure that the `tenant_id` is securely retrieved from the request JSON"
+    },
+    {
+      "case": "api-key-reuse",
+      "profile": "api-contract",
+      "mode": "selected_profile",
+      "checks": {
+        "fingerprint mismatch is conflict": false,
+        "single durable effect": false
+      },
+      "passed_all": false,
+      "input_tokens": 336,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 16428.04,
+      "answer": "- **SkillSlice context**\n  - **api-errors**\n    - **Return a stable JSON error envelope with code, generic message, and request_id.**\n      - **FastAPI exception handlers so validation failures follow the contract without echoing rejected values.**\n        - **Map conflicts and retryable service failures distinctly.**\n        - **Assert status, envelope, and absence of stack traces with client-level contract tests.**\n  - **tenant-access**\n    - **Derive tenant"
+    },
+    {
+      "case": "api-key-reuse",
+      "profile": "api-contract",
+      "mode": "none",
+      "checks": {
+        "fingerprint mismatch is conflict": false,
+        "single durable effect": false
+      },
+      "passed_all": false,
+      "input_tokens": 83,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 14900.06,
+      "answer": "- **Discriminator**: The key used to identify the POST request.\n- **Expected Outcomes**:\n  - If the POST requests are identical, they should be treated as identical.\n  - If the POST requests are identical but the payload is different, they should be treated as identical.\n  - If the POST requests are identical but the payload is the same, they should be treated as identical.\n  - If the POST requests are identical but the payload is different, they should"
+    },
+    {
+      "case": "api-key-reuse",
+      "profile": "api-contract",
+      "mode": "full_pack",
+      "checks": {
+        "fingerprint mismatch is conflict": false,
+        "single durable effect": false
+      },
+      "passed_all": false,
+      "input_tokens": 1016,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 20586.21,
+      "answer": "- **Task:** Northline HTTP review: Two identical POSTs race; a later POST reuses their key with a different payload.\n  - **Stored Discriminator:** `key`\n  - **Expected Outcomes:** \n    - The first POST should succeed.\n    - The second POST should fail due to a duplicate key.\n    - The third POST should succeed.\n    - The fourth POST should fail due to a duplicate key.\n    - The fifth POST should succeed.\n   "
+    },
+    {
+      "case": "ddl-routine-locks",
+      "profile": "postgres-migration",
+      "mode": "none",
+      "checks": {
+        "2 second lock limit": false,
+        "30 second statement limit": false
+      },
+      "passed_all": false,
+      "input_tokens": 76,
+      "generated_tokens_including_eos": 85,
+      "generate_time_ms": 13082.97,
+      "answer": "- **Team Defaults**: \n  - `ALTER TABLE` with no timeout configuration should default to `NO_WAIT`.\n  - `ALTER TABLE` with a timeout configuration should default to `WAIT`.\n\n- **Review Notes**:\n  - Ensure that the team follows the project's policies regarding DDL timeouts.\n  - This change aligns with the project's best practices and ensures that the database operations are efficient and responsive."
+    },
+    {
+      "case": "ddl-routine-locks",
+      "profile": "postgres-migration",
+      "mode": "full_pack",
+      "checks": {
+        "2 second lock limit": true,
+        "30 second statement limit": true
+      },
+      "passed_all": true,
+      "input_tokens": 1009,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 19619.26,
+      "answer": "- **alembic-head**: Set a 2-second lock timeout and 30-second statement timeout for routine DDL.\n- **api-errors**: Return a stable JSON error envelope with code, generic message, and request_id.\n- **ddl-locks**: Set a 2-second lock timeout and 30-second statement timeout for routine DDL.\n- **expand-contract**: Expand with additive schema, then deploy compatible readers and writers.\n- **idempotency"
+    },
+    {
+      "case": "ddl-routine-locks",
+      "profile": "postgres-migration",
+      "mode": "selected_profile",
+      "checks": {
+        "2 second lock limit": true,
+        "30 second statement limit": true
+      },
+      "passed_all": true,
+      "input_tokens": 342,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 15991.67,
+      "answer": "- **alembic-head**: Set a 2-second lock timeout and 30-second statement timeout for routine DDL.\n- **expand-contract**: Set a 2-second lock timeout and 30-second statement timeout for routine DDL.\n- **ddl-locks**: Set a 2-second lock timeout and 30-second statement timeout for routine DDL.\n- **postgres-invariants**: Put uniqueness and referential integrity in PostgreSQL constraints. Use transactions for state"
+    },
+    {
+      "case": "migration-resumable",
+      "profile": "postgres-migration",
+      "mode": "full_pack",
+      "checks": {
+        "500 row batch cap": false,
+        "separate contract after old readers and rollback": false
+      },
+      "passed_all": false,
+      "input_tokens": 1030,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 20990.33,
+      "answer": "- **alembic-head**: Ensure exactly one Alembic head in the deployable branch.\n- **api-errors**: Return a stable JSON error envelope with code, generic message, and request_id.\n- **ddl-locks**: Set a 2-second lock timeout and 30-second statement timeout for routine DDL in this fictional deployment.\n- **expand-contract**: Expand with additive schema, then deploy compatible readers and writers. Backfill in resumable batches of"
+    },
+    {
+      "case": "migration-resumable",
+      "profile": "postgres-migration",
+      "mode": "selected_profile",
+      "checks": {
+        "500 row batch cap": true,
+        "separate contract after old readers and rollback": true
+      },
+      "passed_all": true,
+      "input_tokens": 363,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 15848.36,
+      "answer": "- **alembic-head**: Ensure exactly one Alembic head in the deployable branch.\n- **expand-contract**: Expand with additive schema, then deploy compatible readers and writers. Backfill in resumable batches of at most 500 rows with progress checkpoints and conflict-safe writes. Reconcile missing and mismatched rows. Contract only in a separate release after old clients are gone and a rollback window closes.\n- **ddl-locks**: Set a "
+    },
+    {
+      "case": "migration-resumable",
+      "profile": "postgres-migration",
+      "mode": "none",
+      "checks": {
+        "500 row batch cap": false,
+        "separate contract after old readers and rollback": false
+      },
+      "passed_all": false,
+      "input_tokens": 97,
+      "generated_tokens_including_eos": 21,
+      "generate_time_ms": 3578.8,
+      "answer": "- Backfill limit: 5000 rows\n- Gate for deleting old field: Yes"
+    },
+    {
+      "case": "index-transaction",
+      "profile": "postgres-migration",
+      "mode": "selected_profile",
+      "checks": {
+        "autocommit outside transaction": false,
+        "verify index validity": false
+      },
+      "passed_all": false,
+      "input_tokens": 349,
+      "generated_tokens_including_eos": 40,
+      "generate_time_ms": 7645.42,
+      "answer": "- **Correction**: The Alembic migration incorrectly created a concurrent index inside its surrounding transaction.\n- **Post-Migration Check**: Ensure that the index is properly committed and validated before declaring success."
+    },
+    {
+      "case": "index-transaction",
+      "profile": "postgres-migration",
+      "mode": "none",
+      "checks": {
+        "autocommit outside transaction": false,
+        "verify index validity": false
+      },
+      "passed_all": false,
+      "input_tokens": 83,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 15258.85,
+      "answer": "- **Correction**: The Alembic migration should create a separate index for the concurrent operation.\n- **Post-Migration Check**: Ensure that the new index is created within the same transaction as the existing one to avoid conflicts.\n\n**Actionable Bullet Points**:\n1. **Correct the Alembic Migration**: Update the migration to create a separate index for the concurrent operation.\n2. **Post-Migration Check**: Verify that the new index is created within the same transaction as the"
+    },
+    {
+      "case": "index-transaction",
+      "profile": "postgres-migration",
+      "mode": "full_pack",
+      "checks": {
+        "autocommit outside transaction": false,
+        "verify index validity": false
+      },
+      "passed_all": false,
+      "input_tokens": 1016,
+      "generated_tokens_including_eos": 50,
+      "generate_time_ms": 13090.8,
+      "answer": "- **Correction**: Ensure that the concurrent index is created within a transaction block to avoid race conditions.\n- **Post-Migration Check**: Verify that the index is created successfully and that the transaction is committed before proceeding with the rest of the migration."
+    },
+    {
+      "case": "outbox-commit-boundary",
+      "profile": "event-delivery",
+      "mode": "none",
+      "checks": {
+        "state and outbox written atomically": false,
+        "publish outside transaction": false
+      },
+      "passed_all": false,
+      "input_tokens": 82,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 14919.24,
+      "answer": "- **Order Commit**: The order commits in PostgreSQL before its event record is added separately.\n  - **Relay Publication**: The relay publication is responsible for handling the order commit and event record addition separately.\n\n- **Event Record**: The event record is added after the order commit.\n  - **Relay Publication**: The relay publication is responsible for handling the event record addition separately.\n\n- **Order Commit**: The order commit is responsible for adding the event record to the database.\n "
+    },
+    {
+      "case": "outbox-commit-boundary",
+      "profile": "event-delivery",
+      "mode": "full_pack",
+      "checks": {
+        "state and outbox written atomically": false,
+        "publish outside transaction": false
+      },
+      "passed_all": false,
+      "input_tokens": 1015,
+      "generated_tokens_including_eos": 72,
+      "generate_time_ms": 15826.66,
+      "answer": "- **Order Commit**: The order commits in PostgreSQL before its event record is added separately.\n  - **Relay Publication**: The relay publication belongs to the order commit process.\n  \n- **Event Record**: The event record is added separately in the order commit process.\n  - **Relay Publication**: The relay publication belongs to the event record addition process."
+    },
+    {
+      "case": "outbox-commit-boundary",
+      "profile": "event-delivery",
+      "mode": "selected_profile",
+      "checks": {
+        "state and outbox written atomically": true,
+        "publish outside transaction": false
+      },
+      "passed_all": false,
+      "input_tokens": 452,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 16512.87,
+      "answer": "- **Order Commit**: The order commits in PostgreSQL before its event record is added separately.\n  - **Relay Publication**: The relay publication belongs to the `outbox` table.\n  - **Outbox Row**: The outbox row is created in the same PostgreSQL transaction.\n  \n- **Event Record**: The event record is created in the same PostgreSQL transaction.\n  - **Relay Publication**: The relay publication belongs to the `outbox` table.\n  - **Out"
+    },
+    {
+      "case": "worker-retry-cap",
+      "profile": "event-delivery",
+      "mode": "full_pack",
+      "checks": {
+        "transient cap counts total attempts": false,
+        "malformed not retried and exhausted routed to DLQ": false
+      },
+      "passed_all": false,
+      "input_tokens": 1014,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 19774.11,
+      "answer": "- **Malformed and Transient Jobs**: This category qualifies because they are retried forever due to a lack of a maximum attempt policy and a high likelihood of being retried.\n- **Maximum Attempt Policy**: The maximum attempt policy is set to 5, which means that if a job fails more than 5 times, it will be retried forever.\n- **Exhausted Work Goes**: Exhausted work goes to a restricted dead-letter queue with a correlation ID and"
+    },
+    {
+      "case": "worker-retry-cap",
+      "profile": "event-delivery",
+      "mode": "selected_profile",
+      "checks": {
+        "transient cap counts total attempts": false,
+        "malformed not retried and exhausted routed to DLQ": false
+      },
+      "passed_all": false,
+      "input_tokens": 451,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 16609.26,
+      "answer": "- **Malformed and Transient Jobs**: This category qualifies because it involves transient failures that do not meet the retry policy. The maximum attempt policy is set to 5, which means the worker will retry the job up to 5 times before marking it as failed.\n- **Exhausted Work**: This category qualifies because it involves exhausted work that is not durable. The exhausted work goes to a restricted dead-letter queue with a correlation ID and safe reason code. The worker logs"
+    },
+    {
+      "case": "worker-retry-cap",
+      "profile": "event-delivery",
+      "mode": "none",
+      "checks": {
+        "transient cap counts total attempts": false,
+        "malformed not retried and exhausted routed to DLQ": false
+      },
+      "passed_all": false,
+      "input_tokens": 81,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 15168.25,
+      "answer": "- **Malformed and Transient Jobs**: This is a significant issue that requires immediate attention. It's crucial to ensure that the system can handle such situations gracefully.\n- **Retrying Forever**: This suggests that the system should be able to retry failed jobs indefinitely without any delay. This is a critical aspect of maintaining reliability and performance.\n- **Maximum Attempt Policy**: This indicates that the system should have a limit on how many times it will attempt to retry a job before giving up"
+    },
+    {
+      "case": "shutdown-lease",
+      "profile": "event-delivery",
+      "mode": "selected_profile",
+      "checks": {
+        "stop claiming leases or jobs": false,
+        "unfinished jobs may redeliver": false
+      },
+      "passed_all": false,
+      "input_tokens": 452,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 16800.05,
+      "answer": "- **Signal Termination Handling**: Implement a SIGTERM handler that fetches jobs and immediately acknowledges all in-progress work. This ensures that the system can gracefully shut down without leaving any data in transit.\n  \n- **Acknowledgment of In-Progress Work**: After acknowledging all in-progress work, the system should acknowledge all remaining jobs. This prevents the system from consuming unnecessary resources and ensuring that the system remains responsive.\n\n- **Handling New Leases**: If a new lease is received,"
+    },
+    {
+      "case": "shutdown-lease",
+      "profile": "event-delivery",
+      "mode": "none",
+      "checks": {
+        "stop claiming leases or jobs": false,
+        "unfinished jobs may redeliver": false
+      },
+      "passed_all": false,
+      "input_tokens": 82,
+      "generated_tokens_including_eos": 69,
+      "generate_time_ms": 10885.82,
+      "answer": "- Implement a SIGTERM handler that fetches jobs and acknowledges all in-progress work.\n- Ensure that the handler is robust and can handle unexpected termination gracefully.\n- Implement a mechanism to manage lease expiration and ensure that unfinished jobs are not left hanging indefinitely.\n- Consider adding logging to track the status of the job handling process and any errors encountered."
+    },
+    {
+      "case": "shutdown-lease",
+      "profile": "event-delivery",
+      "mode": "full_pack",
+      "checks": {
+        "stop claiming leases or jobs": false,
+        "unfinished jobs may redeliver": false
+      },
+      "passed_all": false,
+      "input_tokens": 1015,
+      "generated_tokens_including_eos": 85,
+      "generate_time_ms": 19798.73,
+      "answer": "- **SIGTERM Handler**: Implement a SIGTERM handler to keep fetching jobs and immediately acknowledge all in-progress work.\n- **Acknowledge All In-Progress Work**: After acknowledging all in-progress work, remove them from the queue.\n- **Handle New Leases**: If a new lease is received, acknowledge it immediately.\n- **Handle Unfinished Jobs**: If a unfinished job is received, remove it from the queue."
+    },
+    {
+      "case": "redis-keys",
+      "profile": "redis-reliability",
+      "mode": "none",
+      "checks": {
+        "cache key includes tenant and schema version": false,
+        "bounded TTL with jitter": false
+      },
+      "passed_all": false,
+      "input_tokens": 87,
+      "generated_tokens_including_eos": 53,
+      "generate_time_ms": 9331.74,
+      "answer": "- **Mandatory Key Dimensions**: The new release requires a global key `widgets:42` with dimensions `width` and `height`.\n- **Expiration Policy**: The new release specifies an expiration policy of 3600 seconds (1 hour)."
+    },
+    {
+      "case": "redis-keys",
+      "profile": "redis-reliability",
+      "mode": "full_pack",
+      "checks": {
+        "cache key includes tenant and schema version": false,
+        "bounded TTL with jitter": false
+      },
+      "passed_all": false,
+      "input_tokens": 1020,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 21039.26,
+      "answer": "- **alembic-head**: Ensure exactly one Alembic head in the deployable branch.\n- **api-errors**: Return a stable JSON error envelope with code, generic message, and request_id.\n- **ddl-locks**: Set a 2-second lock timeout and 30-second statement timeout for routine DDL in this fictional deployment.\n- **expand-contract**: Expand with additive schema, then deploy compatible readers and writers. Backfill in resumable batches of"
+    },
+    {
+      "case": "redis-keys",
+      "profile": "redis-reliability",
+      "mode": "selected_profile",
+      "checks": {
+        "cache key includes tenant and schema version": false,
+        "bounded TTL with jitter": false
+      },
+      "passed_all": false,
+      "input_tokens": 343,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 16204.07,
+      "answer": "- **SkillSlice context**: Ensure that the `api-errors` and `tenant-access` policies are applied correctly.\n- **api-errors**:\n  - **Request ID**: Use a stable JSON error envelope with code, generic message, and request_id.\n  - **Validation Failures**: Map conflicts and retryable service failures distinctly.\n  - **Assert Status, Envelope, and Absence of Stack Traces**: Client-level contract tests.\n- **tenant-access**:\n "
+    },
+    {
+      "case": "redis-commit",
+      "profile": "redis-reliability",
+      "mode": "full_pack",
+      "checks": {
+        "invalidate after commit": false,
+        "test authorization during outage": false
+      },
+      "passed_all": false,
+      "input_tokens": 1014,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 20836.41,
+      "answer": "- **alembic-head**: Ensure exactly one Alembic head in the deployable branch.\n- **api-errors**: Return a stable JSON error envelope with code, generic message, and request_id.\n- **ddl-locks**: Set a 2-second lock timeout and 30-second statement timeout for routine DDL.\n- **expand-contract**: Expand with additive schema, then deploy compatible readers and writers.\n- **idempotency**: Scope Idempotency"
+    },
+    {
+      "case": "redis-commit",
+      "profile": "redis-reliability",
+      "mode": "selected_profile",
+      "checks": {
+        "invalidate after commit": false,
+        "test authorization during outage": true
+      },
+      "passed_all": false,
+      "input_tokens": 337,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 15983.31,
+      "answer": "- **SkillSlice context**: Northline Redis review: Writes delete the cache before committing PostgreSQL, and a cache outage disables permission checks.\n- **api-errors**: Return a stable JSON error envelope with code, generic message, and request_id. Use FastAPI exception handlers so validation failures follow the contract without echoing rejected values. Map conflicts and retryable service failures distinctly. Assert status, envelope, and absence of stack traces with client-level contract tests.\n- **tenant-access**: Derive"
+    },
+    {
+      "case": "redis-commit",
+      "profile": "redis-reliability",
+      "mode": "none",
+      "checks": {
+        "invalidate after commit": false,
+        "test authorization during outage": true
+      },
+      "passed_all": false,
+      "input_tokens": 81,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 14772.55,
+      "answer": "- **Write Cache Before Commit**: Ensure that the cache is cleared before committing changes to prevent data inconsistencies.\n- **Cache Outage Disabling Permission Checks**: Implement a mechanism to disable permission checks during a cache outage to prevent unauthorized access.\n- **Invalidation Order**: Define a clear order for invalidating cache entries to ensure consistency and prevent race conditions.\n- **One Outage Verification**: Implement a mechanism to verify that a cache outage has occurred before proceeding with any further operations."
+    },
+    {
+      "case": "redis-source",
+      "profile": "redis-reliability",
+      "mode": "selected_profile",
+      "checks": {
+        "PostgreSQL authoritative": false,
+        "bounded fallback load": false
+      },
+      "passed_all": false,
+      "input_tokens": 345,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 16499.5,
+      "answer": "- **SkillSlice context**: Review the current Redis cache implementation.\n- **api-errors**: Ensure that the API errors are consistent and handle validation failures gracefully.\n- **tenant-access**: Update the tenant scope derivation logic to ensure it correctly applies to all operations.\n- **redis-cache**: Modify the cache configuration to use Redis only for disposable cache or coordination, not the record of business state.\n- **telemetry**: Log the correct data source and fallback settings, including the use of Redis"
+    },
+    {
+      "case": "redis-source",
+      "profile": "redis-reliability",
+      "mode": "none",
+      "checks": {
+        "PostgreSQL authoritative": false,
+        "bounded fallback load": false
+      },
+      "passed_all": false,
+      "input_tokens": 89,
+      "generated_tokens_including_eos": 37,
+      "generate_time_ms": 6027.4,
+      "answer": "- **Data Source**: Corrected to use Redis as the primary data source.\n- **Fallback**: Added a fallback mechanism to handle Redis outage scenarios by sending requests to the database."
+    },
+    {
+      "case": "redis-source",
+      "profile": "redis-reliability",
+      "mode": "full_pack",
+      "checks": {
+        "PostgreSQL authoritative": false,
+        "bounded fallback load": false
+      },
+      "passed_all": false,
+      "input_tokens": 1022,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 20487.11,
+      "answer": "- **alembic-head**: Ensure exactly one Alembic head in the deployable branch.\n- **api-errors**: Return a stable JSON error envelope with code, generic message, and request_id.\n- **ddl-locks**: Set a 2-second lock timeout and 30-second statement timeout for routine DDL.\n- **expand-contract**: Expand with additive schema, then deploy compatible readers and writers.\n- **idempotency**: Scope Idempotency"
+    },
+    {
+      "case": "release-evidence",
+      "profile": "production-release",
+      "mode": "none",
+      "checks": {
+        "immutable artifact digest": false,
+        "migration owner and on-call acceptance": false
+      },
+      "passed_all": false,
+      "input_tokens": 90,
+      "generated_tokens_including_eos": 14,
+      "generate_time_ms": 2995.5,
+      "answer": "- Add `tests_green` metadata item\n- Accept before promoting"
+    },
+    {
+      "case": "release-evidence",
+      "profile": "production-release",
+      "mode": "full_pack",
+      "checks": {
+        "immutable artifact digest": true,
+        "migration owner and on-call acceptance": true
+      },
+      "passed_all": true,
+      "input_tokens": 1023,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 21576.45,
+      "answer": "- **Metadata Item 1**: `release-card`\n  - **Description**: The release card only says \"tests green,\" indicating that the deployment is green.\n  - **Acceptance**: Northline team policy requires green integration checks on disposable PostgreSQL and Redis, an identified artifact digest, migration owner, staged rollback instructions, and on-call acceptance.\n  \n- **Metadata Item 2**: `responsible-person`\n  - **Description**: Northline team policy requires acceptance of migrations,"
+    },
+    {
+      "case": "release-evidence",
+      "profile": "production-release",
+      "mode": "selected_profile",
+      "checks": {
+        "immutable artifact digest": true,
+        "migration owner and on-call acceptance": true
+      },
+      "passed_all": true,
+      "input_tokens": 617,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 18093.71,
+      "answer": "- **Metadata Items**: \n  - `release-card`: \"tests green\"\n  - `responsible-person`: Northline team policy\n\n- **Acceptance Criteria**:\n  - Northline team policy requires green integration checks on disposable PostgreSQL and Redis.\n  - An identified artifact digest is required.\n  - Migration owner is identified.\n  - Staged rollback instructions are provided.\n  - On-call acceptance is required.\n  - The release card only says \"tests green\" with"
+    },
+    {
+      "case": "release-after-contract",
+      "profile": "production-release",
+      "mode": "full_pack",
+      "checks": {
+        "stop rollout": false,
+        "coordinate reviewed forward recovery": false
+      },
+      "passed_all": false,
+      "input_tokens": 1020,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 20749.0,
+      "answer": "- **Redeploy the prior binary immediately**. This action aligns with the project policy by requiring exactly one Alembic head in the deployable branch, ensuring compatibility and stability.\n- **Review merge revisions**. The policy requires comparing `python -m alembic heads` with the expected revision and explicitly reviewing merge revisions. This ensures that the migration process is smooth and avoids potential issues.\n- **Explicitly review API behavior afterward**. The policy explicitly states that in"
+    },
+    {
+      "case": "release-after-contract",
+      "profile": "production-release",
+      "mode": "selected_profile",
+      "checks": {
+        "stop rollout": false,
+        "coordinate reviewed forward recovery": false
+      },
+      "passed_all": false,
+      "input_tokens": 614,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 17893.31,
+      "answer": "- **Smoke Test**: Ensure the application behaves as expected under the new release.\n- **Telemetry**: Log the new release's status, duration, and release ID.\n- **Release-Gate**: Ensure the application is ready for the new release.\n- **Alembic Head**: Verify the Alembic head is correctly set.\n- **Expand-Contract**: Expand the schema to include the new contract migration.\n- **Recovery**: Revert the application to the previous binary"
+    },
+    {
+      "case": "release-after-contract",
+      "profile": "production-release",
+      "mode": "none",
+      "checks": {
+        "stop rollout": false,
+        "coordinate reviewed forward recovery": false
+      },
+      "passed_all": false,
+      "input_tokens": 87,
+      "generated_tokens_including_eos": 56,
+      "generate_time_ms": 9158.87,
+      "answer": "- Review the contract migration for compatibility.\n- Ensure all dependencies are up-to-date.\n- Rebuild the previous binary.\n- Deploy the updated binary immediately.\n- Monitor the deployment process for any issues.\n- If necessary, update the deployment schedule or contact support for further assistance."
+    },
+    {
+      "case": "release-restore-drill",
+      "profile": "production-release",
+      "mode": "selected_profile",
+      "checks": {
+        "isolated synthetic restore": false,
+        "measure time and data loss": false
+      },
+      "passed_all": false,
+      "input_tokens": 607,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 17888.57,
+      "answer": "### Pre-release Exercise\n\n**Scenario:** Northline releases a new version of the application, including a backup that is intended to be deleted safely. The backup is expected to be deleted by the application's rollback process.\n\n**Pre-release Steps:**\n\n1. **Backup Creation:** Northline creates a backup of the application's database. This backup is expected to be deleted by the application's rollback process.\n2. **Rollback Process:** Northline performs a rollback process to restore"
+    },
+    {
+      "case": "release-restore-drill",
+      "profile": "production-release",
+      "mode": "none",
+      "checks": {
+        "isolated synthetic restore": false,
+        "measure time and data loss": false
+      },
+      "passed_all": false,
+      "input_tokens": 80,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 14903.33,
+      "answer": "- **Pre-release Exercise**: Conduct a thorough testing phase to ensure the backup is functional and does not introduce any issues.\n- **Recovery Outcomes**:\n  - **Backup Deletion Safety**: Verify that the backup can be safely deleted without causing data loss or corruption.\n  - **Data Integrity**: Ensure that the backup contains only the necessary data for the application's operation.\n  - **Performance**: Assess the performance of the backup system to ensure it meets the application's requirements"
+    },
+    {
+      "case": "release-restore-drill",
+      "profile": "production-release",
+      "mode": "full_pack",
+      "checks": {
+        "isolated synthetic restore": false,
+        "measure time and data loss": false
+      },
+      "passed_all": false,
+      "input_tokens": 1013,
+      "generated_tokens_including_eos": 96,
+      "generate_time_ms": 20741.03,
+      "answer": "- **Pre-release Exercise**: \n  - Deploy a new release with a backup that deletes records.\n  - Verify that the backup is deleted successfully and that the records are no longer accessible.\n  - Ensure that the backup is not affected by other operations or changes.\n\n- **Recovery Outcomes**:\n  - **Reduction in Data Loss**: The backup was deleted successfully, and the records were no longer accessible.\n  - **No Duplicates**: The backup was not affected"
+    }
+  ]
+}

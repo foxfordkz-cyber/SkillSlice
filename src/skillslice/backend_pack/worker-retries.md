@@ -1,0 +1,1 @@
+Retry transient failures at most five total attempts with bounded exponential backoff and jitter; ack only after durable completion. Do not retry invalid messages. Send exhausted jobs to a restricted dead-letter queue with a correlation ID and safe reason code; require operator approval before replay.

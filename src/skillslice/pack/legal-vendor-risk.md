@@ -1,0 +1,1 @@
+Document the service, data access, jurisdictions, assessment date, and termination needs. Verify applicable obligations against official sources and original contract terms. Build an evidence matrix for access, audit, incidents, and exit; escalate contractual gaps affecting critical services to counsel.

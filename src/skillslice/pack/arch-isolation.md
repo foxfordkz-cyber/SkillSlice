@@ -1,0 +1,1 @@
+Identify tenant boundaries in storage, caching, and background jobs. List which identifiers are trusted and how ownership travels through calls. Add test fixtures for two independent tenants, including aggregation and deletion. Record whether isolation is logical or physical.

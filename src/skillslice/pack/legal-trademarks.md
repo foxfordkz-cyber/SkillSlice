@@ -1,0 +1,1 @@
+Capture candidate names, goods or services, target territories, and search date. Check official trademark registers and procedural guidance. Distinguish similar results from a legal clearance decision; send conflicting names and market plans to trademark counsel before launch.

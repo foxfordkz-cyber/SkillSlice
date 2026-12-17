@@ -1,0 +1,1 @@
+Identify operations where excessive requests could exhaust shared capacity. Set limits by resource and caller, document expected response behavior, and define an emergency adjustment owner. Verify normal use and rejection with bounded local load and synthetic callers.

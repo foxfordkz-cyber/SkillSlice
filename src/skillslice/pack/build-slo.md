@@ -1,0 +1,1 @@
+Write a measurable service objective tied to a user action. Define its numerator, denominator, observation window and excluded events. Compare burn rate and error budget before recommending a rollout. Show which dashboard and escalation channel the owner can use.

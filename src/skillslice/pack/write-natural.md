@@ -1,0 +1,1 @@
+Preserve the meaning, evidence and register. Open with the useful point; prefer concrete wording, ordinary verbs and a rhythm that fits the audience. Avoid fake typos, personas, claims of personal experience, or promises about detection. Never copy distinctive phrasing from other people. Ask before using third-party samples.

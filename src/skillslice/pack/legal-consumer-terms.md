@@ -1,0 +1,1 @@
+Map the customer journey from advertised price to cancellation, refund, and support. Identify jurisdictions and review date; verify official consumer requirements. Document where each disclosure appears and send ambiguous terms or material financial impact to counsel before release.

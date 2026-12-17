@@ -1,0 +1,1 @@
+Map who can view or change each data class for an approved purpose. Test both allowed and forbidden access with synthetic records. Keep access audits separate from clinical contents. Require someone authorized to review exceptions and remove stale grants.

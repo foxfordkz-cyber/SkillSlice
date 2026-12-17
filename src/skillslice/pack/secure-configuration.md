@@ -1,0 +1,1 @@
+Inventory configuration defaults that control authentication, network exposure, logging, and debugging. Choose safe defaults, validate incompatible settings at startup, and compare staging with production without printing secrets. Test that deployment rejects missing required security settings.

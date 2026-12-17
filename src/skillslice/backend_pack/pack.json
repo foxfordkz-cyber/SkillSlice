@@ -1,0 +1,145 @@
+[
+  {
+    "id": "release-gate",
+    "tags": [
+      "release",
+      "deployment"
+    ],
+    "requires": [
+      "smoke-test",
+      "telemetry"
+    ]
+  },
+  {
+    "id": "alembic-head",
+    "tags": [
+      "alembic",
+      "migration"
+    ],
+    "requires": []
+  },
+  {
+    "id": "expand-contract",
+    "tags": [
+      "schema",
+      "backfill"
+    ],
+    "requires": [
+      "alembic-head"
+    ]
+  },
+  {
+    "id": "ddl-locks",
+    "tags": [
+      "locking",
+      "migration"
+    ],
+    "requires": [
+      "alembic-head"
+    ]
+  },
+  {
+    "id": "api-errors",
+    "tags": [
+      "fastapi",
+      "error-contract"
+    ],
+    "requires": []
+  },
+  {
+    "id": "tenant-access",
+    "tags": [
+      "tenancy",
+      "authorization"
+    ],
+    "requires": [
+      "api-errors"
+    ]
+  },
+  {
+    "id": "telemetry",
+    "tags": [
+      "logging",
+      "observability"
+    ],
+    "requires": []
+  },
+  {
+    "id": "outbox",
+    "tags": [
+      "outbox",
+      "events"
+    ],
+    "requires": []
+  },
+  {
+    "id": "idempotency",
+    "tags": [
+      "idempotency",
+      "retries"
+    ],
+    "requires": [
+      "api-errors"
+    ]
+  },
+  {
+    "id": "redis-cache",
+    "tags": [
+      "redis",
+      "caching"
+    ],
+    "requires": [
+      "tenant-access"
+    ]
+  },
+  {
+    "id": "worker-retries",
+    "tags": [
+      "workers",
+      "retries"
+    ],
+    "requires": [
+      "outbox",
+      "idempotency"
+    ]
+  },
+  {
+    "id": "worker-shutdown",
+    "tags": [
+      "workers",
+      "shutdown"
+    ],
+    "requires": [
+      "worker-retries"
+    ]
+  },
+  {
+    "id": "postgres-invariants",
+    "tags": [
+      "postgres",
+      "transactions"
+    ],
+    "requires": []
+  },
+  {
+    "id": "smoke-test",
+    "tags": [
+      "smoke",
+      "verification"
+    ],
+    "requires": [
+      "api-errors"
+    ]
+  },
+  {
+    "id": "recovery",
+    "tags": [
+      "rollback",
+      "recovery"
+    ],
+    "requires": [
+      "expand-contract",
+      "telemetry"
+    ]
+  }
+]

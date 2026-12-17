@@ -1,0 +1,1 @@
+Log structured request_id, operation, status, duration_ms, and release_id. Worker logs may add job_id and attempt. Never log headers, raw bodies, credentials, or customer identifiers. Capture p95, error rate, and oldest queued-job age; validate emitted keys and inspect synthetic failure logs before release.

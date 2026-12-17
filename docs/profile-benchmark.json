@@ -1,0 +1,529 @@
+{
+  "unit": "utf8_bytes",
+  "summary": {
+    "tags": {
+      "complete_workflows": 6,
+      "workflow_count": 8,
+      "correct_budget_abstain": 0,
+      "median_bytes_when_complete": 1315.0
+    },
+    "profile": {
+      "complete_workflows": 8,
+      "workflow_count": 8,
+      "correct_budget_abstain": 1,
+      "median_bytes_when_complete": 1357.0
+    },
+    "manual_oracle": {
+      "complete_workflows": 8,
+      "workflow_count": 8,
+      "correct_budget_abstain": 1,
+      "median_bytes_when_complete": 1357.0
+    }
+  },
+  "cases": [
+    {
+      "profile": "reliable-events",
+      "tags": [
+        "transactions",
+        "delivery",
+        "deduplication"
+      ],
+      "budget": 2050,
+      "required": [
+        "api",
+        "arch-idempotency",
+        "arch-outbox",
+        "architecture",
+        "postgres",
+        "product"
+      ],
+      "minimal_manual_bytes": 1924,
+      "expected_abstain": false,
+      "modes": {
+        "tags": {
+          "bytes": 1924,
+          "selected": [
+            "product",
+            "architecture",
+            "postgres",
+            "arch-outbox",
+            "api",
+            "arch-idempotency"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        },
+        "profile": {
+          "bytes": 1924,
+          "selected": [
+            "product",
+            "architecture",
+            "postgres",
+            "arch-outbox",
+            "api",
+            "arch-idempotency"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        },
+        "manual_oracle": {
+          "bytes": 1924,
+          "selected": [
+            "product",
+            "architecture",
+            "postgres",
+            "arch-outbox",
+            "api",
+            "arch-idempotency"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        }
+      }
+    },
+    {
+      "profile": "compatible-migration",
+      "tags": [
+        "migrations",
+        "compatibility",
+        "contract-testing"
+      ],
+      "budget": 2050,
+      "required": [
+        "arch-migration-expand",
+        "architecture",
+        "build-contract-testing",
+        "postgres",
+        "product",
+        "tests"
+      ],
+      "minimal_manual_bytes": 1917,
+      "expected_abstain": false,
+      "modes": {
+        "tags": {
+          "bytes": 1908,
+          "selected": [
+            "product",
+            "architecture",
+            "postgres",
+            "arch-migration-expand",
+            "tests",
+            "arch-dependency-contract"
+          ],
+          "covered": false,
+          "unneeded": [
+            "arch-dependency-contract"
+          ],
+          "abstain": false
+        },
+        "profile": {
+          "bytes": 1917,
+          "selected": [
+            "product",
+            "architecture",
+            "postgres",
+            "arch-migration-expand",
+            "tests",
+            "build-contract-testing"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        },
+        "manual_oracle": {
+          "bytes": 1917,
+          "selected": [
+            "product",
+            "architecture",
+            "postgres",
+            "arch-migration-expand",
+            "tests",
+            "build-contract-testing"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        }
+      }
+    },
+    {
+      "profile": "tenant-log-review",
+      "tags": [
+        "multitenant",
+        "authz",
+        "redaction"
+      ],
+      "budget": 1690,
+      "required": [
+        "architecture",
+        "observability",
+        "product",
+        "secure-log-redaction",
+        "secure-tenant-isolation"
+      ],
+      "minimal_manual_bytes": 1559,
+      "expected_abstain": false,
+      "modes": {
+        "tags": {
+          "bytes": 1507,
+          "selected": [
+            "product",
+            "architecture",
+            "secure-tenant-isolation",
+            "api",
+            "secure-authorization"
+          ],
+          "covered": false,
+          "unneeded": [
+            "api",
+            "secure-authorization"
+          ],
+          "abstain": false
+        },
+        "profile": {
+          "bytes": 1559,
+          "selected": [
+            "product",
+            "architecture",
+            "secure-tenant-isolation",
+            "observability",
+            "secure-log-redaction"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        },
+        "manual_oracle": {
+          "bytes": 1559,
+          "selected": [
+            "product",
+            "architecture",
+            "secure-tenant-isolation",
+            "observability",
+            "secure-log-redaction"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        }
+      }
+    },
+    {
+      "profile": "safe-upload",
+      "tags": [
+        "uploads",
+        "storage",
+        "rotation"
+      ],
+      "budget": 1460,
+      "required": [
+        "privacy",
+        "secure-credential-rotation",
+        "secure-uploads",
+        "threat-model"
+      ],
+      "minimal_manual_bytes": 1332,
+      "expected_abstain": false,
+      "modes": {
+        "tags": {
+          "bytes": 1332,
+          "selected": [
+            "threat-model",
+            "privacy",
+            "secure-uploads",
+            "secure-credential-rotation"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        },
+        "profile": {
+          "bytes": 1332,
+          "selected": [
+            "threat-model",
+            "privacy",
+            "secure-uploads",
+            "secure-credential-rotation"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        },
+        "manual_oracle": {
+          "bytes": 1332,
+          "selected": [
+            "threat-model",
+            "privacy",
+            "secure-uploads",
+            "secure-credential-rotation"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        }
+      }
+    },
+    {
+      "profile": "oss-redistribution",
+      "tags": [
+        "oss",
+        "licensing",
+        "legal-research"
+      ],
+      "budget": 1370,
+      "required": [
+        "docs",
+        "legal-evidence",
+        "legal-oss-license",
+        "product"
+      ],
+      "minimal_manual_bytes": 1232,
+      "expected_abstain": false,
+      "modes": {
+        "tags": {
+          "bytes": 1232,
+          "selected": [
+            "product",
+            "docs",
+            "legal-oss-license",
+            "legal-evidence"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        },
+        "profile": {
+          "bytes": 1232,
+          "selected": [
+            "product",
+            "docs",
+            "legal-oss-license",
+            "legal-evidence"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        },
+        "manual_oracle": {
+          "bytes": 1232,
+          "selected": [
+            "product",
+            "docs",
+            "legal-oss-license",
+            "legal-evidence"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        }
+      }
+    },
+    {
+      "profile": "vendor-data-review",
+      "tags": [
+        "agreements",
+        "vendors",
+        "retention",
+        "deletion"
+      ],
+      "budget": 1510,
+      "required": [
+        "legal-data-processing",
+        "legal-retention",
+        "privacy",
+        "threat-model"
+      ],
+      "minimal_manual_bytes": 1382,
+      "expected_abstain": false,
+      "modes": {
+        "tags": {
+          "bytes": 1382,
+          "selected": [
+            "threat-model",
+            "privacy",
+            "legal-data-processing",
+            "legal-retention"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        },
+        "profile": {
+          "bytes": 1382,
+          "selected": [
+            "threat-model",
+            "privacy",
+            "legal-data-processing",
+            "legal-retention"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        },
+        "manual_oracle": {
+          "bytes": 1382,
+          "selected": [
+            "threat-model",
+            "privacy",
+            "legal-data-processing",
+            "legal-retention"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        }
+      }
+    },
+    {
+      "profile": "medical-data",
+      "tags": [
+        "fixtures",
+        "testing",
+        "medical",
+        "access",
+        "audit"
+      ],
+      "budget": 1430,
+      "required": [
+        "health-access-review",
+        "health-synthetic",
+        "privacy",
+        "threat-model"
+      ],
+      "minimal_manual_bytes": 1298,
+      "expected_abstain": false,
+      "modes": {
+        "tags": {
+          "bytes": 1298,
+          "selected": [
+            "threat-model",
+            "health-access-review",
+            "privacy",
+            "health-synthetic"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        },
+        "profile": {
+          "bytes": 1298,
+          "selected": [
+            "threat-model",
+            "privacy",
+            "health-synthetic",
+            "health-access-review"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        },
+        "manual_oracle": {
+          "bytes": 1298,
+          "selected": [
+            "threat-model",
+            "privacy",
+            "health-synthetic",
+            "health-access-review"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        }
+      }
+    },
+    {
+      "profile": "kazakh-writing",
+      "tags": [
+        "writing",
+        "style",
+        "kk"
+      ],
+      "budget": 1150,
+      "required": [
+        "write-natural",
+        "write-natural-kk"
+      ],
+      "minimal_manual_bytes": 1041,
+      "expected_abstain": false,
+      "modes": {
+        "tags": {
+          "bytes": 1041,
+          "selected": [
+            "write-natural",
+            "write-natural-kk"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        },
+        "profile": {
+          "bytes": 1041,
+          "selected": [
+            "write-natural",
+            "write-natural-kk"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        },
+        "manual_oracle": {
+          "bytes": 1041,
+          "selected": [
+            "write-natural",
+            "write-natural-kk"
+          ],
+          "covered": true,
+          "unneeded": [],
+          "abstain": false
+        }
+      }
+    },
+    {
+      "profile": "incident-legal-review",
+      "tags": [
+        "incident",
+        "notice",
+        "legal"
+      ],
+      "budget": 700,
+      "required": [
+        "legal-incident-notice",
+        "threat-model"
+      ],
+      "minimal_manual_bytes": 771,
+      "expected_abstain": true,
+      "modes": {
+        "tags": {
+          "bytes": 667,
+          "selected": [
+            "product",
+            "legal-accessibility"
+          ],
+          "covered": false,
+          "unneeded": [
+            "legal-accessibility",
+            "product"
+          ],
+          "abstain": false
+        },
+        "profile": {
+          "bytes": 0,
+          "selected": [],
+          "covered": false,
+          "unneeded": [],
+          "abstain": true
+        },
+        "manual_oracle": {
+          "bytes": 0,
+          "selected": [],
+          "covered": false,
+          "unneeded": [],
+          "abstain": true
+        }
+      }
+    }
+  ]
+}

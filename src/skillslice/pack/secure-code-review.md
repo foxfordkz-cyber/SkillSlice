@@ -1,0 +1,1 @@
+Review changed trust boundaries, privileges, and sensitive outputs before style. Record findings with file location, affected policy, and recommended repair. Check rejected requests using authorized local fixtures and state explicitly which components were not reviewed.

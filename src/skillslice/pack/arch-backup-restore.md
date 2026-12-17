@@ -1,0 +1,1 @@
+Identify datasets and recovery targets before choosing backup cadence. Document where backups live, who can restore them, and how freshness is measured. Restore to an isolated environment and check row counts and representative operations before declaring the exercise successful.

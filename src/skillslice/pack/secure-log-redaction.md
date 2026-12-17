@@ -1,0 +1,1 @@
+Classify event fields by sensitivity, then define an allowlist for identifiers and diagnostic details. Verify that representative requests and failures produce useful events without credentials, request bodies, or private records. Document retention, access, and deletion rules.

@@ -1,0 +1,1 @@
+Map tenant boundaries across queries, cache keys, queues, and exports. Make the tenant identifier mandatory at the data boundary and verify it against authenticated identity. Add synthetic cross-tenant denial tests for reads, writes, and background jobs.

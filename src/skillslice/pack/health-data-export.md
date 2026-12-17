@@ -1,0 +1,1 @@
+Before any export, record requester identity, authorized purpose, data fields, recipient and secure channel. Test the workflow with synthetic records. Confirm retention and jurisdiction with the appropriate specialist. Do not export identifiable records or embed them in logs, demos or prompts.

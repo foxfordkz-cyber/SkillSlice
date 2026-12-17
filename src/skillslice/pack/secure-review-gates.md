@@ -1,0 +1,1 @@
+Define security acceptance criteria for the release before approval. Require evidence for authorization, sensitive output, dependency status, and recovery. Record each check as passed, failed, or unverified, and assign owners to unresolved blockers rather than silently approving exceptions.

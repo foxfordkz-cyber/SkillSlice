@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "exports": [
+    {"profile": "postgres-migration", "file": "integrations/backend/skillslice-postgres-migration/SKILL.md", "budget": 2800},
+    {"profile": "api-contract", "file": "integrations/backend/skillslice-api-contract/SKILL.md", "budget": 2800},
+    {"profile": "event-delivery", "file": "integrations/backend/skillslice-event-delivery/SKILL.md", "budget": 2800}
+  ]
+}

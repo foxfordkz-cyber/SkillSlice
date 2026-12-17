@@ -1,0 +1,1 @@
+Identify intended age groups, affected jurisdictions, launch date, and any collection or profiling. Verify current official requirements for age-appropriate design and consent where relevant. Record safeguards and unresolved questions; seek qualified counsel before processing children’s data at material scale.

@@ -1,0 +1,127 @@
+{
+  "method": "Warm local filesystem; pack load separate; each plan reads needed bodies again. Generic counter proxy counts bytes of full rendered inputs, not provider tokens.",
+  "budget_bytes": 8192,
+  "planner_repeats": 5,
+  "packs": [
+    {
+      "pack_size": 128,
+      "manifest_bytes": 9861,
+      "pack_load_ms": 1.2588,
+      "status": "ok",
+      "workloads": [
+        {
+          "workload": "selective",
+          "matches": 7,
+          "selected": 15,
+          "omitted": 0,
+          "output_bytes": 4687,
+          "output_digest": "30094da23ccad78f14431e05fc14ab955468cdbe8fb4249e1d42f9e97de6a3b0",
+          "planner": {
+            "median_ms": 0.5134,
+            "p95_ms": 0.5281
+          },
+          "generic_counter_proxy": {
+            "calls": 8,
+            "input_bytes": 20080
+          }
+        },
+        {
+          "workload": "broad",
+          "matches": 112,
+          "selected": 26,
+          "omitted": 99,
+          "output_bytes": 8108,
+          "output_digest": "95be0ba2a2ef644409f49080958fa97986e952b64b87e9a11224f0e09b4b1d06",
+          "planner": {
+            "median_ms": 4.4206,
+            "p95_ms": 5.4139
+          },
+          "generic_counter_proxy": {
+            "calls": 113,
+            "input_bytes": 900032
+          }
+        }
+      ]
+    },
+    {
+      "pack_size": 500,
+      "manifest_bytes": 39249,
+      "pack_load_ms": 2.2051,
+      "status": "ok",
+      "workloads": [
+        {
+          "workload": "selective",
+          "matches": 31,
+          "selected": 26,
+          "omitted": 18,
+          "output_bytes": 8108,
+          "output_digest": "0eb7fdcefa96782bffd57b390226d22c25884720adb00ad082e36e3d26585f34",
+          "planner": {
+            "median_ms": 1.6295,
+            "p95_ms": 1.8255
+          },
+          "generic_counter_proxy": {
+            "calls": 32,
+            "input_bytes": 213428
+          }
+        },
+        {
+          "workload": "broad",
+          "matches": 484,
+          "selected": 26,
+          "omitted": 471,
+          "output_bytes": 8108,
+          "output_digest": "95be0ba2a2ef644409f49080958fa97986e952b64b87e9a11224f0e09b4b1d06",
+          "planner": {
+            "median_ms": 17.7966,
+            "p95_ms": 18.855
+          },
+          "generic_counter_proxy": {
+            "calls": 485,
+            "input_bytes": 4055225
+          }
+        }
+      ]
+    },
+    {
+      "pack_size": 2000,
+      "manifest_bytes": 157749,
+      "pack_load_ms": 8.0531,
+      "status": "ok",
+      "workloads": [
+        {
+          "workload": "selective",
+          "matches": 124,
+          "selected": 26,
+          "omitted": 111,
+          "output_bytes": 8108,
+          "output_digest": "0eb7fdcefa96782bffd57b390226d22c25884720adb00ad082e36e3d26585f34",
+          "planner": {
+            "median_ms": 4.9756,
+            "p95_ms": 5.3728
+          },
+          "generic_counter_proxy": {
+            "calls": 125,
+            "input_bytes": 1001993
+          }
+        },
+        {
+          "workload": "broad",
+          "matches": 1984,
+          "selected": 26,
+          "omitted": 1971,
+          "output_bytes": 8108,
+          "output_digest": "95be0ba2a2ef644409f49080958fa97986e952b64b87e9a11224f0e09b4b1d06",
+          "planner": {
+            "median_ms": 71.3171,
+            "p95_ms": 74.4001
+          },
+          "generic_counter_proxy": {
+            "calls": 1985,
+            "input_bytes": 16777025
+          }
+        }
+      ]
+    }
+  ]
+}

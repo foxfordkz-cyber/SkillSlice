@@ -1,0 +1,1 @@
+Log the hold request, scope, trigger date, and source of authority. Confirm jurisdiction and current procedural rules from official texts with counsel. Identify custodians and systems, preserve access controls, and document acknowledged instructions and counsel-approved release conditions.

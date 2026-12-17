@@ -1,0 +1,1 @@
+Define allowed file types and sizes, storage permissions, and retention for user uploads. Keep uploaded files outside executable paths and treat metadata as untrusted. Verify rejected files are not retained and authorized downloads return only intended objects.

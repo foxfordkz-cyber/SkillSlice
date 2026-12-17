@@ -1,0 +1,1 @@
+Create a containment checklist with owner, escalation channel, and change approval. Preserve relevant logs, limit affected service privileges, and record timestamps and observations. Separate facts from hypotheses and define recovery gates before restoring normal service.

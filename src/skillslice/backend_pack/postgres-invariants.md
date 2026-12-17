@@ -1,0 +1,1 @@
+Put uniqueness and referential integrity in PostgreSQL constraints. Use transactions for state transitions and map integrity errors to a stable API response. Keep external calls outside transactions. Run synchronized integration tests with a throwaway database to validate the chosen invariant under competing writes.

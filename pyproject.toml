@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "skillslice"
+version = "0.14.0"
+description = "Budgeted local context packs for software work"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = []
+
+[project.optional-dependencies]
+tokens = ["tokenizers>=0.21,<1"]
+mcp = ["mcp==1.29.0"]
+benchmark = ["mcp==1.29.0", "tiktoken==0.14.0"]
+
+[project.scripts]
+skillslice = "skillslice.cli:main"
+
+[tool.setuptools.package-data]
+skillslice = ["pack/*.json", "pack/*.md", "backend_pack/*.json", "backend_pack/*.md"]

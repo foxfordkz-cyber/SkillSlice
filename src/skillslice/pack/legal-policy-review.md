@@ -1,0 +1,1 @@
+Record who approved the policy, who it affects, and the policy and review dates. Identify applicable jurisdictions and compare cited requirements with current official texts. Produce a versioned decision log and route conflicts between policy and legal obligations to counsel.

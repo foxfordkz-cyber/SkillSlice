@@ -1,0 +1,1 @@
+Allocate a request timeout across dependencies and leave room for useful work after retries. State which failures are retryable, how jitter is applied, and where work is cancelled. Verify a slow dependency does not consume every connection or worker.

@@ -1,0 +1,1 @@
+Inventory buckets, object owners, and sharing settings. Default to private access, review any public exception, and minimize signed-link validity and scope. Use synthetic objects to verify authorized access, expired links, and isolation between accounts.

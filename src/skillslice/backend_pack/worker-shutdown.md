@@ -1,0 +1,1 @@
+On termination stop accepting leases, drain in-flight work within the deployment grace period, and leave unacknowledged jobs eligible for redelivery. Set lease timeouts above expected processing time. Verify a synthetic shutdown during processing yields no duplicate business effect when the job runs again.

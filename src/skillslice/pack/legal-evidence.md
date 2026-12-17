@@ -1,0 +1,1 @@
+Frame the issue, jurisdiction, material dates, and exact claim. Retrieve official primary text, checking effective dates, scope, and amendments. Build a claim-to-source table, distinguish binding authority from guidance, and flag high-stakes or conflicting interpretations for qualified counsel.

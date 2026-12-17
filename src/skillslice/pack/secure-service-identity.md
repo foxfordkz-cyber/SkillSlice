@@ -1,0 +1,1 @@
+List each service identity and its required resources, actions, and environments. Separate runtime from deployment privileges and remove unused grants. Record ownership and review dates, then verify that the intended identity succeeds and unrelated identities are denied.

@@ -1,0 +1,1 @@
+Define intended recipients, purpose and jurisdiction before sharing a dataset. Review indirect identifiers and linkage risks in text and structured columns. Treat pseudonymized records as potentially identifiable. Require a documented specialist review before release; do not infer anonymity from removing names.

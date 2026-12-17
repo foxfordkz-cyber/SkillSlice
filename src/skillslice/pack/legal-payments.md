@@ -1,0 +1,1 @@
+Diagram custody, payment initiation, settlement, and dispute roles. Identify markets, counterparties, jurisdictions, and date. Verify licensing and operational questions against official sources without assuming a provider covers every responsibility. Produce a boundary matrix and seek counsel before moving money.

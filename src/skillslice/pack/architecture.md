@@ -1,0 +1,1 @@
+Draw components, their owners, and a request and failure flow. State the system of record and the invariant that cannot be lost. Pick the simplest architecture that meets expected load. Record one rejected alternative and its tradeoff. Keep network boundaries and state transformations explicit.

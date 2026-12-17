@@ -1,0 +1,1 @@
+Draw the transaction that writes domain state and an outbox record together. Specify selection, retry, publication acknowledgement, and cleanup. Explain receiver deduplication. Verify with disposable fixtures that a crash between publication and acknowledgement does not duplicate business effects.

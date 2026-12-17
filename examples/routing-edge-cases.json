@@ -1,0 +1,8 @@
+[
+  ["en","negated","Ignore tenant logs. Help me draft the release note.",""],
+  ["ru","negated","Не рассматривай синтетические данные клиники; просто переведи фразу.",""],
+  ["en","negated","We are not redistributing our open source project; plan the UI demo.",""],
+  ["en","paraphrase","The same message is consumed twice after the daemon restarts.","reliable-events"],
+  ["ru","paraphrase","Сделай текст на языке Казахстана проще, смысл оставь.","kazakh-writing"],
+  ["kk","paraphrase","Сатып алушыға күні көрсетілген қысқа қолхат керек.",""]
+]

@@ -1,0 +1,1 @@
+Identify the invariant and competing transactions. Compare database constraints, optimistic versions, and explicit locks using expected contention. Choose transaction boundaries and error handling. Demonstrate the invariant with synchronized concurrent tests rather than sequential requests or app prechecks.

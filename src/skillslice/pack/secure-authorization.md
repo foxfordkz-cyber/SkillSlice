@@ -1,0 +1,1 @@
+Make a matrix of roles, actions, and resources. Deny missing grants and verify ownership server-side before changing state. Add tests showing permitted actions still work and unauthorized requests cannot read or mutate protected records.

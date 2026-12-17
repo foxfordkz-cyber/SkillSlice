@@ -1,0 +1,1 @@
+Instrument latency, errors, saturation and meaningful business outcomes. Separate readiness from liveness. Redact secrets and identifiers in logs. Set a service-level target and alert on user impact. Measure p50 and p95 on an identified workload, documenting warm-up, sample count and limitations.

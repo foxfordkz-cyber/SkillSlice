@@ -1,0 +1,1 @@
+Walk the main flow by keyboard, then review names, roles, focus and alternatives for images. Inspect contrast and error messages. Separate observed failures from formal conformance claims. Specify what needs human assistive-technology testing before publishing accessibility statements.

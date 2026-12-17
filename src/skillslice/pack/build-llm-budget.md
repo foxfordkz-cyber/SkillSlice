@@ -1,0 +1,1 @@
+Count prompt, evidence, tool schema and output separately with a stated tokenizer. Compare equal tasks and show when context reduction hurts quality. Distinguish cached prefixes from uncached requests and observed token count from provider billing. Cap context growth across turns.

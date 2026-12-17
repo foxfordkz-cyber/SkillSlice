@@ -1,0 +1,1116 @@
+[
+  {
+    "id": "product",
+    "tags": [
+      "discovery",
+      "launch",
+      "design"
+    ],
+    "requires": []
+  },
+  {
+    "id": "architecture",
+    "tags": [
+      "architecture",
+      "design",
+      "backend"
+    ],
+    "requires": [
+      "product"
+    ]
+  },
+  {
+    "id": "api",
+    "tags": [
+      "api",
+      "backend",
+      "integration"
+    ],
+    "requires": []
+  },
+  {
+    "id": "postgres",
+    "tags": [
+      "database",
+      "postgres",
+      "backend"
+    ],
+    "requires": [
+      "architecture"
+    ]
+  },
+  {
+    "id": "tests",
+    "tags": [
+      "quality",
+      "testing"
+    ],
+    "requires": []
+  },
+  {
+    "id": "threat-model",
+    "tags": [
+      "security",
+      "launch"
+    ],
+    "requires": []
+  },
+  {
+    "id": "privacy",
+    "tags": [
+      "privacy",
+      "security",
+      "data"
+    ],
+    "requires": [
+      "threat-model"
+    ]
+  },
+  {
+    "id": "observability",
+    "tags": [
+      "ops",
+      "reliability",
+      "performance"
+    ],
+    "requires": []
+  },
+  {
+    "id": "ci",
+    "tags": [
+      "ci",
+      "quality",
+      "release"
+    ],
+    "requires": [
+      "tests"
+    ]
+  },
+  {
+    "id": "release",
+    "tags": [
+      "release",
+      "launch"
+    ],
+    "requires": [
+      "ci",
+      "threat-model"
+    ]
+  },
+  {
+    "id": "docs",
+    "tags": [
+      "docs",
+      "onboarding",
+      "launch"
+    ],
+    "requires": [
+      "product"
+    ]
+  },
+  {
+    "id": "review",
+    "tags": [
+      "review",
+      "maintenance",
+      "quality"
+    ],
+    "requires": [
+      "tests"
+    ]
+  },
+  {
+    "id": "build-jobs",
+    "tags": [
+      "delivery",
+      "background",
+      "operations"
+    ],
+    "requires": [
+      "architecture"
+    ]
+  },
+  {
+    "id": "build-flags",
+    "tags": [
+      "delivery",
+      "experiments",
+      "operations"
+    ],
+    "requires": [
+      "product"
+    ]
+  },
+  {
+    "id": "build-contract-testing",
+    "tags": [
+      "testing",
+      "integration",
+      "delivery"
+    ],
+    "requires": [
+      "tests"
+    ]
+  },
+  {
+    "id": "build-schema-evolution",
+    "tags": [
+      "data",
+      "delivery",
+      "migrations"
+    ],
+    "requires": [
+      "postgres"
+    ]
+  },
+  {
+    "id": "build-slo",
+    "tags": [
+      "operations",
+      "reliability",
+      "performance"
+    ],
+    "requires": [
+      "observability"
+    ]
+  },
+  {
+    "id": "build-load-test",
+    "tags": [
+      "performance",
+      "operations",
+      "verification"
+    ],
+    "requires": [
+      "observability"
+    ]
+  },
+  {
+    "id": "build-ci-triage",
+    "tags": [
+      "delivery",
+      "ci",
+      "testing"
+    ],
+    "requires": [
+      "ci"
+    ]
+  },
+  {
+    "id": "build-integrations",
+    "tags": [
+      "integration",
+      "operations",
+      "delivery"
+    ],
+    "requires": [
+      "api"
+    ]
+  },
+  {
+    "id": "build-multilingual",
+    "tags": [
+      "product",
+      "docs",
+      "accessibility"
+    ],
+    "requires": [
+      "docs"
+    ]
+  },
+  {
+    "id": "build-accessibility",
+    "tags": [
+      "accessibility",
+      "testing",
+      "product"
+    ],
+    "requires": [
+      "tests"
+    ]
+  },
+  {
+    "id": "build-llm-eval",
+    "tags": [
+      "ai",
+      "evaluation",
+      "testing"
+    ],
+    "requires": [
+      "tests"
+    ]
+  },
+  {
+    "id": "build-llm-retrieval",
+    "tags": [
+      "ai",
+      "retrieval",
+      "evaluation"
+    ],
+    "requires": [
+      "tests"
+    ]
+  },
+  {
+    "id": "build-llm-budget",
+    "tags": [
+      "ai",
+      "performance",
+      "operations"
+    ],
+    "requires": [
+      "observability"
+    ]
+  },
+  {
+    "id": "build-model-change",
+    "tags": [
+      "ai",
+      "delivery",
+      "evaluation"
+    ],
+    "requires": [
+      "tests"
+    ]
+  },
+  {
+    "id": "build-oss-maintenance",
+    "tags": [
+      "open-source",
+      "docs",
+      "operations"
+    ],
+    "requires": [
+      "docs"
+    ]
+  },
+  {
+    "id": "build-handoff",
+    "tags": [
+      "operations",
+      "docs",
+      "delivery"
+    ],
+    "requires": [
+      "docs"
+    ]
+  },
+  {
+    "id": "health-synthetic",
+    "tags": [
+      "health",
+      "medical",
+      "fixtures",
+      "testing"
+    ],
+    "requires": [
+      "privacy"
+    ]
+  },
+  {
+    "id": "health-deidentification",
+    "tags": [
+      "health",
+      "medical",
+      "privacy",
+      "data"
+    ],
+    "requires": [
+      "privacy"
+    ]
+  },
+  {
+    "id": "health-fhir",
+    "tags": [
+      "health",
+      "medical",
+      "fhir",
+      "integration"
+    ],
+    "requires": [
+      "api"
+    ]
+  },
+  {
+    "id": "health-provenance",
+    "tags": [
+      "health",
+      "medical",
+      "provenance",
+      "data"
+    ],
+    "requires": [
+      "privacy"
+    ]
+  },
+  {
+    "id": "health-access-review",
+    "tags": [
+      "health",
+      "medical",
+      "access",
+      "audit"
+    ],
+    "requires": [
+      "threat-model"
+    ]
+  },
+  {
+    "id": "health-ai-evaluation",
+    "tags": [
+      "health",
+      "medical",
+      "ai",
+      "evaluation"
+    ],
+    "requires": [
+      "tests"
+    ]
+  },
+  {
+    "id": "health-clinical-documentation",
+    "tags": [
+      "health",
+      "medical",
+      "docs",
+      "provenance"
+    ],
+    "requires": [
+      "docs"
+    ]
+  },
+  {
+    "id": "health-data-export",
+    "tags": [
+      "health",
+      "medical",
+      "export",
+      "privacy"
+    ],
+    "requires": [
+      "privacy"
+    ]
+  },
+  {
+    "id": "legal-contracts",
+    "tags": [
+      "legal",
+      "contracts",
+      "procurement",
+      "negotiation"
+    ],
+    "requires": [
+      "product"
+    ]
+  },
+  {
+    "id": "legal-oss-license",
+    "tags": [
+      "legal",
+      "oss",
+      "licensing",
+      "dependencies"
+    ],
+    "requires": [
+      "docs"
+    ]
+  },
+  {
+    "id": "legal-data-processing",
+    "tags": [
+      "legal",
+      "privacy",
+      "vendors",
+      "agreements"
+    ],
+    "requires": [
+      "privacy"
+    ]
+  },
+  {
+    "id": "legal-procurement",
+    "tags": [
+      "legal",
+      "procurement",
+      "vendors",
+      "sourcing"
+    ],
+    "requires": [
+      "product"
+    ]
+  },
+  {
+    "id": "legal-ai-governance",
+    "tags": [
+      "legal",
+      "ai",
+      "governance",
+      "compliance"
+    ],
+    "requires": [
+      "threat-model"
+    ]
+  },
+  {
+    "id": "legal-retention",
+    "tags": [
+      "legal",
+      "privacy",
+      "retention",
+      "deletion"
+    ],
+    "requires": [
+      "privacy"
+    ]
+  },
+  {
+    "id": "legal-incident-notice",
+    "tags": [
+      "legal",
+      "incident",
+      "notification",
+      "privacy"
+    ],
+    "requires": [
+      "threat-model"
+    ]
+  },
+  {
+    "id": "legal-accessibility",
+    "tags": [
+      "legal",
+      "accessibility",
+      "compliance",
+      "design"
+    ],
+    "requires": [
+      "product"
+    ]
+  },
+  {
+    "id": "legal-trade-controls",
+    "tags": [
+      "legal",
+      "trade",
+      "export",
+      "compliance"
+    ],
+    "requires": [
+      "product"
+    ]
+  },
+  {
+    "id": "legal-copyright",
+    "tags": [
+      "legal",
+      "copyright",
+      "content",
+      "attribution"
+    ],
+    "requires": [
+      "docs"
+    ]
+  },
+  {
+    "id": "legal-trademarks",
+    "tags": [
+      "legal",
+      "trademark",
+      "naming",
+      "branding"
+    ],
+    "requires": [
+      "product"
+    ]
+  },
+  {
+    "id": "legal-employment",
+    "tags": [
+      "legal",
+      "employment",
+      "hiring",
+      "hr"
+    ],
+    "requires": [
+      "product"
+    ]
+  },
+  {
+    "id": "legal-consumer-terms",
+    "tags": [
+      "legal",
+      "consumer",
+      "terms",
+      "pricing"
+    ],
+    "requires": [
+      "product"
+    ]
+  },
+  {
+    "id": "legal-payments",
+    "tags": [
+      "legal",
+      "payments",
+      "fintech",
+      "compliance"
+    ],
+    "requires": [
+      "threat-model"
+    ]
+  },
+  {
+    "id": "legal-legal-hold",
+    "tags": [
+      "legal",
+      "disputes",
+      "preservation",
+      "records"
+    ],
+    "requires": [
+      "privacy"
+    ]
+  },
+  {
+    "id": "legal-policy-review",
+    "tags": [
+      "legal",
+      "policy",
+      "governance",
+      "audit"
+    ],
+    "requires": [
+      "docs"
+    ]
+  },
+  {
+    "id": "legal-evidence",
+    "tags": [
+      "legal",
+      "legal-research",
+      "citations",
+      "fact-check"
+    ],
+    "requires": [
+      "docs"
+    ]
+  },
+  {
+    "id": "legal-records-request",
+    "tags": [
+      "legal",
+      "privacy",
+      "access",
+      "records"
+    ],
+    "requires": [
+      "privacy"
+    ]
+  },
+  {
+    "id": "legal-vendor-risk",
+    "tags": [
+      "legal",
+      "vendors",
+      "outsourcing",
+      "compliance"
+    ],
+    "requires": [
+      "threat-model"
+    ]
+  },
+  {
+    "id": "legal-minors",
+    "tags": [
+      "legal",
+      "minors",
+      "privacy",
+      "consent"
+    ],
+    "requires": [
+      "privacy"
+    ]
+  },
+  {
+    "id": "secure-code-review",
+    "tags": [
+      "security",
+      "review",
+      "code"
+    ],
+    "requires": [
+      "threat-model"
+    ]
+  },
+  {
+    "id": "secure-authorization",
+    "tags": [
+      "security",
+      "authz",
+      "api"
+    ],
+    "requires": [
+      "api"
+    ]
+  },
+  {
+    "id": "secure-object-storage",
+    "tags": [
+      "security",
+      "storage",
+      "permissions"
+    ],
+    "requires": [
+      "privacy"
+    ]
+  },
+  {
+    "id": "secure-credential-rotation",
+    "tags": [
+      "security",
+      "secrets",
+      "rotation"
+    ],
+    "requires": [
+      "threat-model"
+    ]
+  },
+  {
+    "id": "secure-dependencies",
+    "tags": [
+      "security",
+      "supply-chain",
+      "dependencies"
+    ],
+    "requires": [
+      "ci"
+    ]
+  },
+  {
+    "id": "secure-log-redaction",
+    "tags": [
+      "security",
+      "logs",
+      "redaction"
+    ],
+    "requires": [
+      "observability"
+    ]
+  },
+  {
+    "id": "secure-rollback",
+    "tags": [
+      "security",
+      "rollback",
+      "release"
+    ],
+    "requires": [
+      "ci"
+    ]
+  },
+  {
+    "id": "secure-tenant-isolation",
+    "tags": [
+      "security",
+      "multitenant",
+      "authz"
+    ],
+    "requires": [
+      "architecture"
+    ]
+  },
+  {
+    "id": "secure-incident-containment",
+    "tags": [
+      "security",
+      "incident",
+      "containment"
+    ],
+    "requires": [
+      "observability"
+    ]
+  },
+  {
+    "id": "secure-backup-recovery",
+    "tags": [
+      "security",
+      "backup",
+      "recovery"
+    ],
+    "requires": [
+      "architecture"
+    ]
+  },
+  {
+    "id": "secure-input-boundaries",
+    "tags": [
+      "security",
+      "validation",
+      "api"
+    ],
+    "requires": [
+      "api"
+    ]
+  },
+  {
+    "id": "secure-session-lifecycle",
+    "tags": [
+      "security",
+      "sessions",
+      "identity"
+    ],
+    "requires": [
+      "threat-model"
+    ]
+  },
+  {
+    "id": "secure-service-identity",
+    "tags": [
+      "security",
+      "identity",
+      "least-privilege"
+    ],
+    "requires": [
+      "architecture"
+    ]
+  },
+  {
+    "id": "secure-review-gates",
+    "tags": [
+      "security",
+      "acceptance",
+      "release"
+    ],
+    "requires": [
+      "tests"
+    ]
+  },
+  {
+    "id": "secure-configuration",
+    "tags": [
+      "security",
+      "config",
+      "hardening"
+    ],
+    "requires": [
+      "ci"
+    ]
+  },
+  {
+    "id": "secure-rate-controls",
+    "tags": [
+      "security",
+      "rate-limits",
+      "reliability"
+    ],
+    "requires": [
+      "api"
+    ]
+  },
+  {
+    "id": "secure-uploads",
+    "tags": [
+      "security",
+      "uploads",
+      "storage"
+    ],
+    "requires": [
+      "privacy"
+    ]
+  },
+  {
+    "id": "secure-alert-response",
+    "tags": [
+      "security",
+      "alerts",
+      "operations"
+    ],
+    "requires": [
+      "observability"
+    ]
+  },
+  {
+    "id": "secure-data-export",
+    "tags": [
+      "security",
+      "exports",
+      "privacy"
+    ],
+    "requires": [
+      "privacy"
+    ]
+  },
+  {
+    "id": "secure-change-integrity",
+    "tags": [
+      "security",
+      "integrity",
+      "release"
+    ],
+    "requires": [
+      "ci"
+    ]
+  },
+  {
+    "id": "arch-adr",
+    "tags": [
+      "architecture",
+      "decision",
+      "tradeoffs"
+    ],
+    "requires": [
+      "architecture"
+    ]
+  },
+  {
+    "id": "arch-service-boundaries",
+    "tags": [
+      "architecture",
+      "decomposition",
+      "ownership"
+    ],
+    "requires": [
+      "architecture"
+    ]
+  },
+  {
+    "id": "arch-event-contract",
+    "tags": [
+      "architecture",
+      "schema",
+      "events"
+    ],
+    "requires": [
+      "architecture"
+    ]
+  },
+  {
+    "id": "arch-outbox",
+    "tags": [
+      "architecture",
+      "transactions",
+      "delivery"
+    ],
+    "requires": [
+      "postgres"
+    ]
+  },
+  {
+    "id": "arch-idempotency",
+    "tags": [
+      "architecture",
+      "retries",
+      "deduplication"
+    ],
+    "requires": [
+      "api"
+    ]
+  },
+  {
+    "id": "arch-cache-invalidation",
+    "tags": [
+      "architecture",
+      "caching",
+      "consistency"
+    ],
+    "requires": [
+      "architecture"
+    ]
+  },
+  {
+    "id": "arch-queue-capacity",
+    "tags": [
+      "architecture",
+      "queues",
+      "backpressure"
+    ],
+    "requires": [
+      "observability"
+    ]
+  },
+  {
+    "id": "arch-isolation",
+    "tags": [
+      "architecture",
+      "tenancy",
+      "partitioning"
+    ],
+    "requires": [
+      "architecture"
+    ]
+  },
+  {
+    "id": "arch-migration-expand",
+    "tags": [
+      "architecture",
+      "migrations",
+      "compatibility"
+    ],
+    "requires": [
+      "postgres"
+    ]
+  },
+  {
+    "id": "arch-pagination",
+    "tags": [
+      "architecture",
+      "pagination",
+      "cursors"
+    ],
+    "requires": [
+      "api"
+    ]
+  },
+  {
+    "id": "arch-concurrency",
+    "tags": [
+      "architecture",
+      "locking",
+      "concurrency"
+    ],
+    "requires": [
+      "postgres"
+    ]
+  },
+  {
+    "id": "arch-data-model",
+    "tags": [
+      "architecture",
+      "modeling",
+      "invariants"
+    ],
+    "requires": [
+      "postgres"
+    ]
+  },
+  {
+    "id": "arch-failure-budget",
+    "tags": [
+      "architecture",
+      "timeouts",
+      "resilience"
+    ],
+    "requires": [
+      "observability"
+    ]
+  },
+  {
+    "id": "arch-slo",
+    "tags": [
+      "architecture",
+      "slo",
+      "alerting"
+    ],
+    "requires": [
+      "observability"
+    ]
+  },
+  {
+    "id": "arch-backup-restore",
+    "tags": [
+      "architecture",
+      "restoration",
+      "recovery"
+    ],
+    "requires": [
+      "observability"
+    ]
+  },
+  {
+    "id": "arch-dependency-contract",
+    "tags": [
+      "architecture",
+      "dependencies",
+      "contract-testing"
+    ],
+    "requires": [
+      "tests"
+    ]
+  },
+  {
+    "id": "arch-data-lineage",
+    "tags": [
+      "architecture",
+      "lineage",
+      "provenance"
+    ],
+    "requires": [
+      "architecture"
+    ]
+  },
+  {
+    "id": "arch-capacity",
+    "tags": [
+      "architecture",
+      "capacity",
+      "load-testing"
+    ],
+    "requires": [
+      "observability"
+    ]
+  },
+  {
+    "id": "arch-rollout",
+    "tags": [
+      "architecture",
+      "deployments",
+      "canary"
+    ],
+    "requires": [
+      "ci"
+    ]
+  },
+  {
+    "id": "arch-query-plan",
+    "tags": [
+      "architecture",
+      "indexes",
+      "query-tuning"
+    ],
+    "requires": [
+      "postgres"
+    ]
+  },
+  {
+    "id": "write-natural",
+    "tags": [
+      "writing",
+      "style",
+      "editing"
+    ],
+    "requires": []
+  },
+  {
+    "id": "write-natural-ru",
+    "tags": [
+      "writing",
+      "style",
+      "ru"
+    ],
+    "requires": [
+      "write-natural"
+    ]
+  },
+  {
+    "id": "write-natural-en",
+    "tags": [
+      "writing",
+      "style",
+      "en"
+    ],
+    "requires": [
+      "write-natural"
+    ]
+  },
+  {
+    "id": "write-natural-kk",
+    "tags": [
+      "writing",
+      "style",
+      "kk"
+    ],
+    "requires": [
+      "write-natural"
+    ]
+  }
+]

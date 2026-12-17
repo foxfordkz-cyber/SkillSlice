@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "exports": [
+    {
+      "profile": "compatible-migration",
+      "file": "integrations/native/skillslice-compatible-migration/SKILL.md",
+      "budget": 2400
+    },
+    {
+      "profile": "tenant-log-review",
+      "file": "integrations/native/skillslice-tenant-log-review/SKILL.md",
+      "budget": 2400
+    },
+    {
+      "profile": "medical-data",
+      "file": "integrations/native/skillslice-medical-data/SKILL.md",
+      "budget": 2400
+    }
+  ]
+}

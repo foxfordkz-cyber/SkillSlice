@@ -1,0 +1,1 @@
+Write a rollback checklist with the release owner, observable trigger, and last known working artifact. Identify irreversible schema changes and rehearse recovery with disposable data. Verify service health and data consistency before reopening traffic or resuming writes.

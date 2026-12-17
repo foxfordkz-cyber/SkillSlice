@@ -1,0 +1,1 @@
+Map data categories, purposes, parties, hosting, and subprocessors. Identify applicable jurisdictions and the review date; verify role definitions and contractual requirements against official texts. Produce a clause checklist, open questions, and counsel sign-off for consequential transfers or sensitive processing.

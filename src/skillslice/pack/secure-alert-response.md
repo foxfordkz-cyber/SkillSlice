@@ -1,0 +1,1 @@
+Specify alerts for user impact and security-relevant state changes, with thresholds, owners, and escalation paths. Ensure messages omit private content. Rehearse a synthetic event end to end and record delivery, acknowledgement, and actions needed to improve coverage.

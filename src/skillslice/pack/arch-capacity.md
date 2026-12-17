@@ -1,0 +1,1 @@
+Define workload mix, concurrency, dataset size, and environmental assumptions. Establish latency, error, and resource saturation thresholds. Measure a representative baseline and record warm up and variance. State the smallest scale at which the observed numbers cease to be credible.

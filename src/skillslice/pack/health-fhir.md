@@ -1,0 +1,1 @@
+Record the agreed FHIR release, profiles and terminology versions. Validate sample resources using synthetic fixtures. Preserve source and transform identifiers for troubleshooting without leaking clinical data. Separate schema conformance from clinical correctness, and confirm interoperability with the receiving system.

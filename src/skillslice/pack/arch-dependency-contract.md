@@ -1,0 +1,1 @@
+List upstream assumptions your service relies on and name an owner for each. Record example valid and invalid interactions without customer data. Run contract checks against a supported version. Define how consumers discover, assess, and roll back incompatible changes.

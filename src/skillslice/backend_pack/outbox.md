@@ -1,0 +1,1 @@
+Write business state and an outbox row in the same PostgreSQL transaction. A relay claims pending rows and publishes outside the database transaction with recoverable leases. Preserve a unique event ID and tolerate redelivery. Test a synthetic interruption after publication and before marking the outbox row sent.

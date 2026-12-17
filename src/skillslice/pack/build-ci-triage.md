@@ -1,0 +1,1 @@
+Identify the first failing step, relevant revision and exact test. Compare the environment against a passing run before changing source. Separate transient and deterministic failures with bounded retries. Capture a minimal command and never report green CI without a verified run.

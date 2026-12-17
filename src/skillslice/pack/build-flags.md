@@ -1,0 +1,1 @@
+Name the defaults, owner, rollout cohort and expiry date for the flag. Separate experiments from emergency kill switches. Add tests for both paths, a rollback step that does not need redeploy, and a cleanup issue to avoid permanent branches.

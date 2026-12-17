@@ -1,0 +1,1 @@
+Return a stable JSON error envelope with code, generic message, and request_id. Use FastAPI exception handlers so validation failures follow the contract without echoing rejected values. Map conflicts and retryable service failures distinctly. Assert status, envelope, and absence of stack traces with client-level contract tests.

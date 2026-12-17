@@ -1,0 +1,62 @@
+{
+  "en": {
+    "duplicate_normalized": 4,
+    "evaluated": 2970,
+    "gate_profiles": {},
+    "gate_suggestions": 0,
+    "one_signal_profiles": {
+      "compatible-migration": 2,
+      "incident-legal-review": 1,
+      "oss-redistribution": 1,
+      "reliable-events": 113,
+      "safe-upload": 1,
+      "vendor-data-review": 22
+    },
+    "one_signal_suggestions": 140,
+    "previous_gate_intent_labels": {},
+    "previous_gate_suggestions": 0,
+    "sha256": "6dd692a9c188f395956b0534b70486c8ed959fd6d7e50d26d419ff169d213894",
+    "source_rows": 2974
+  },
+  "kk": {
+    "duplicate_normalized": 507,
+    "evaluated": 349,
+    "gate_profiles": {},
+    "gate_suggestions": 0,
+    "one_signal_profiles": {
+      "compatible-migration": 1,
+      "incident-legal-review": 6,
+      "medical-data": 1,
+      "oss-redistribution": 6,
+      "reliable-events": 3,
+      "safe-upload": 1,
+      "tenant-log-review": 3,
+      "vendor-data-review": 6
+    },
+    "one_signal_suggestions": 27,
+    "previous_gate_intent_labels": {},
+    "previous_gate_suggestions": 0,
+    "sha256": "16b40d7a3c0a3be482f3bea949d3297ccdd13e42042683ffd298f8b6e469508a",
+    "source_rows": 856
+  },
+  "ru": {
+    "duplicate_normalized": 61,
+    "evaluated": 2913,
+    "gate_profiles": {},
+    "gate_suggestions": 0,
+    "one_signal_profiles": {
+      "compatible-migration": 4,
+      "incident-legal-review": 11,
+      "reliable-events": 85,
+      "tenant-log-review": 1
+    },
+    "one_signal_suggestions": 101,
+    "previous_gate_intent_labels": {
+      "alarm_set": 1,
+      "calendar_set": 6
+    },
+    "previous_gate_suggestions": 7,
+    "sha256": "231fff953f9539224d5af0c5042e68b09c09e259fe30e3543694fe4182054c28",
+    "source_rows": 2974
+  }
+}

@@ -1,0 +1,1 @@
+Sketch entities, relationships, unique keys, and lifecycle transitions. Distinguish fields derived at read time from stored facts. Map each invariant to a constraint, transaction, or explicit check. Supply examples for null values, deletions, and expected failure cases.

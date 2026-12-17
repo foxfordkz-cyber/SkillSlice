@@ -1,0 +1,1 @@
+Define which artifacts require review, provenance, and verification before deployment. Compare the deployed artifact identifier against the approved build and stop on mismatch. Record reviewer, artifact digest, and approval evidence without treating a digest alone as proof of origin.

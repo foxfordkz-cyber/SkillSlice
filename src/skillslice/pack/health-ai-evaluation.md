@@ -1,0 +1,1 @@
+Label the system informational or administrative unless qualified reviewers define a different approved use. Measure extraction and citation errors on synthetic or properly authorized data. Define abstention and human review criteria. Do not claim diagnostic performance or clinical validation from these tests.

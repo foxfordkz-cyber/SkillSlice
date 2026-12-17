@@ -1,0 +1,1 @@
+Record worker location, engagement model, duties, and proposed start date. Identify relevant jurisdictions and verify official labor rules; separate facts from classification assumptions. Remove unnecessary personal data from the review memo and ask qualified counsel to assess consequential classifications.

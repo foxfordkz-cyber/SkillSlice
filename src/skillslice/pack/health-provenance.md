@@ -1,0 +1,1 @@
+Track source system, timestamp, version and transformations for each imported record. Flag join conflicts and distinguish missing observations from negative results. Store provenance apart from public logs. Define how an authorized reviewer traces a derived value to the right version.

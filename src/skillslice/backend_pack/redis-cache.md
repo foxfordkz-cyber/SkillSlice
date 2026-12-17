@@ -1,0 +1,1 @@
+Use Redis only for disposable cache or coordination, not the record of business state. Key by tenant and schema version, use bounded TTL with jitter, and invalidate after commit. On failure, bound fallback load on PostgreSQL and test auth parity when the cache is unavailable.

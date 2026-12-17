@@ -1,0 +1,1 @@
+Inventory direct and bundled dependencies with exact versions and license texts. Record distribution method, relevant jurisdiction, and review date. Map notices and obligations to build outputs; resolve conflicting or unclear grants with counsel before releasing.

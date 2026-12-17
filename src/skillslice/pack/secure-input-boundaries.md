@@ -1,0 +1,1 @@
+Define allowed types, lengths, formats, and size limits at every public interface. Reject ambiguous or malformed input with stable errors that do not expose internal details. Cover boundary values with synthetic fixtures and preserve compatibility intentionally.

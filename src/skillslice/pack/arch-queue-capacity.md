@@ -1,0 +1,1 @@
+Estimate arrival and processing rates from samples rather than assumptions. Specify queue and worker bounds, retry schedules, and policy for work that cannot complete. Capture queue age and rejection metrics. Test a burst and document the recovery time.

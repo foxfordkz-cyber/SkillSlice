@@ -1,0 +1,1 @@
+Describe who may export which fields, the export destination, and the retention window. Require an explicit authorization check and minimize the output. Test with synthetic records that unrelated accounts and unauthorized fields remain outside the export.

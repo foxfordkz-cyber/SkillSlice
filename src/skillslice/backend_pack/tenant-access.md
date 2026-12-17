@@ -1,0 +1,1 @@
+Derive tenant scope from verified identity and apply it to every lookup and mutation, not the client-provided ID. Include tenant scope in uniqueness rules and cache keys. Add two-tenant fixture checks for reads, writes, lists, and worker jobs; responses must not disclose another tenant's records.

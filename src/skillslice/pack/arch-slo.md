@@ -1,0 +1,1 @@
+Select one user visible success measure and define eligibility, windows, and sources. Specify what counts as good, failed, or missing data. Set an error budget and an alert trigger. Show how operators distinguish one noisy client from widespread failures.

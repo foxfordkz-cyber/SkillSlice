@@ -1,0 +1,1 @@
+Read the diff against the user goal. Prioritize correctness, data safety, boundaries and regression risk before style. Reproduce claims with authorized tests. Give concrete file locations and expected impact. Distinguish measured failures from possible risks, and report any review coverage limits.

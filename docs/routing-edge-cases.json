@@ -1,0 +1,85 @@
+{
+  "fixture_sha256": "e4921fe3f90035830020bb25471da9aa08b52cc0b7c4c665f43a4f34baeceb8c",
+  "metrics": {
+    "any_signal": {
+      "correct_positive": 0,
+      "wrong_positive": 0,
+      "positive_abstentions": 2,
+      "negative_false_suggestions": 3,
+      "positive_count": 2,
+      "negative_count": 4
+    },
+    "two_signal_before_exclusion": {
+      "correct_positive": 0,
+      "wrong_positive": 0,
+      "positive_abstentions": 2,
+      "negative_false_suggestions": 3,
+      "positive_count": 2,
+      "negative_count": 4
+    },
+    "two_signal_gate": {
+      "correct_positive": 0,
+      "wrong_positive": 0,
+      "positive_abstentions": 2,
+      "negative_false_suggestions": 0,
+      "positive_count": 2,
+      "negative_count": 4
+    }
+  },
+  "rows": [
+    {
+      "lang": "en",
+      "kind": "negated",
+      "query": "Ignore tenant logs. Help me draft the release note.",
+      "expected": null,
+      "two_signal_before_exclusion": "tenant-log-review",
+      "any_signal": "tenant-log-review",
+      "two_signal_gate": null
+    },
+    {
+      "lang": "ru",
+      "kind": "negated",
+      "query": "Не рассматривай синтетические данные клиники; просто переведи фразу.",
+      "expected": null,
+      "two_signal_before_exclusion": "medical-data",
+      "any_signal": "medical-data",
+      "two_signal_gate": null
+    },
+    {
+      "lang": "en",
+      "kind": "negated",
+      "query": "We are not redistributing our open source project; plan the UI demo.",
+      "expected": null,
+      "two_signal_before_exclusion": "oss-redistribution",
+      "any_signal": "oss-redistribution",
+      "two_signal_gate": null
+    },
+    {
+      "lang": "en",
+      "kind": "paraphrase",
+      "query": "The same message is consumed twice after the daemon restarts.",
+      "expected": "reliable-events",
+      "two_signal_before_exclusion": null,
+      "any_signal": null,
+      "two_signal_gate": null
+    },
+    {
+      "lang": "ru",
+      "kind": "paraphrase",
+      "query": "Сделай текст на языке Казахстана проще, смысл оставь.",
+      "expected": "kazakh-writing",
+      "two_signal_before_exclusion": null,
+      "any_signal": null,
+      "two_signal_gate": null
+    },
+    {
+      "lang": "kk",
+      "kind": "paraphrase",
+      "query": "Сатып алушыға күні көрсетілген қысқа қолхат керек.",
+      "expected": null,
+      "two_signal_before_exclusion": null,
+      "any_signal": null,
+      "two_signal_gate": null
+    }
+  ]
+}

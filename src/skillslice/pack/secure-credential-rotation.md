@@ -1,0 +1,1 @@
+List credentials by owner, consumer, purpose, and expiry without copying values. Prepare a rotation checklist covering replacement, rollout, verification, retirement, and rollback. Check that observability confirms cutover without recording secret headers or raw configuration.

@@ -1,0 +1,1 @@
+Measure whether required evidence appears at the chosen retrieval depth before evaluating generated answers. Include negative and ambiguous queries. Record indexed versions and exact citations. Compare simple lexical or vector baselines and state which costs are included in timings.

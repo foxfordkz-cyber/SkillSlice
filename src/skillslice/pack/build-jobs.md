@@ -1,0 +1,1 @@
+Define a job state machine and a durable identity. Specify retries, cancellation, deadlines and duplicate processing behavior. Keep request tracing across the queue boundary. Run a worker restart test that demonstrates what is lost, resumed or repeated, and document operator recovery.

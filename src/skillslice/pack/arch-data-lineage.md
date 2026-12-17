@@ -1,0 +1,1 @@
+Trace an output field from source to transformation, storage, and consumer. Record versions, time basis, retention boundaries, and assumptions about missing inputs. Add one reproducible reconciliation example. Explain who can approve a transformation change and how downstream owners learn about it.

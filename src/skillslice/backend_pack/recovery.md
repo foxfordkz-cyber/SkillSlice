@@ -1,0 +1,1 @@
+Separate app rollback from schema recovery; retain old readers during reversible deploy phases. Before destructive changes, rehearse restoring a synthetic backup in isolation and measure time and data loss. Use an explicit stop trigger and recovery owner; prefer a reviewed forward fix after incompatible schema changes.

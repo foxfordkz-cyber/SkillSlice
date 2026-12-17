@@ -1,0 +1,1 @@
+Define a release gate, migration order, monitoring owner and a rollback trigger. Test install and upgrade on a disposable environment. Check provenance of packaged files. Record what changed, what did not deploy, and any compatibility risks. Stop release if a required verification is missing.

@@ -1,0 +1,1 @@
+Capture buyer type, funding source, procurement stage, and conflicts of interest. Record jurisdiction and document dates; check authoritative bidding rules and tender materials. Build a matrix of requirements, evidence, owners, and submission dates, escalating eligibility uncertainty to counsel.

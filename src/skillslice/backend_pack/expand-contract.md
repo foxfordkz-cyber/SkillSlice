@@ -1,0 +1,1 @@
+Expand with additive schema, then deploy compatible readers and writers. Backfill in resumable batches of at most 500 rows with progress checkpoints and conflict-safe writes. Reconcile missing and mismatched rows. Contract only in a separate release after old clients are gone and a rollback window closes.

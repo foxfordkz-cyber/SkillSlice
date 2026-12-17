@@ -1,0 +1,1 @@
+Document the backup schedule, encryption and access controls, and expected recovery time and data loss. Restore a sample backup into a disposable environment, verify essential records and invariants, and note dependencies that must be recovered separately.

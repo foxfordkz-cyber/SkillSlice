@@ -1,0 +1,1 @@
+List deliverables, acceptance criteria, payment milestones, exit terms, and ambiguities. Record the governing jurisdiction and as-of date; verify mandatory rules against official texts. Keep proposed edits separate from agreed terms and route consequential commitments to qualified counsel.

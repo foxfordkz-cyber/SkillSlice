@@ -1,0 +1,1 @@
+Define request/response schemas, auth and object ownership, errors, pagination and bounded inputs. Preserve compatibility deliberately. Decide whether retries need idempotency and how duplicate keys expire. Add an example request, an example error, and a contract test through the HTTP interface.

@@ -1,0 +1,1 @@
+Specify license metadata, contribution path, supported versions and who can release. Track security reports privately and keep secrets out of CI. Provide reproducible installation and a minimal example. Avoid promising a support SLA or accepting maintainership obligations by implication.

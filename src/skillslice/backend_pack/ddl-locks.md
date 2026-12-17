@@ -1,0 +1,1 @@
+Set a 2-second lock timeout and 30-second statement timeout for routine DDL in this fictional deployment. Use reviewed separate limits for approved long work. PostgreSQL concurrent index creation needs Alembic autocommit outside a transaction block; document its transaction effects and check index validity before declaring success.

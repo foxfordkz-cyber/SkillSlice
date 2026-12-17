@@ -1,0 +1,1 @@
+Inventory data and justify collection, retention and visibility field by field. Minimize personal details and strip them from logs and sample data. Define deletion and access boundaries. Treat user content as untrusted text. Do not send sensitive data to a provider without verifying authorization and scope.

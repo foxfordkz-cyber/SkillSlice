@@ -1,0 +1,1 @@
+Name the user, the job they need done, and one outcome you can observe. Split must-have from later ideas. Write one acceptance check for the happy path and one for failure. List assumptions separately from validated facts. Choose the smallest useful release and say what would make you change direction.

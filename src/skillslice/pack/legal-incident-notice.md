@@ -1,0 +1,1 @@
+Record discovery time, suspected impact, data types, and affected parties without spreading sensitive details. Identify jurisdictions and applicable dates; verify notification triggers and deadlines in official texts and agreements. Escalate urgently to incident leadership and counsel; prepare notice drafts without sending.

@@ -1,0 +1,1 @@
+Test behavior at the user-facing entry point and protect one real failure mode. Include negative inputs, persistence round trips and at least one integration case. Avoid mocking the invariant you are testing. Identify fixtures and test commands. Report which checks actually ran and which remain unverified.

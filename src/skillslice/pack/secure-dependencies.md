@@ -1,0 +1,1 @@
+Build a dependency inventory from lockfiles and build images. Review maintained alternatives and vendor advisories, prioritize patches by reachable functionality, and test updated artifacts before rollout. Record exceptions with an owner, expiration date, and compensating controls.

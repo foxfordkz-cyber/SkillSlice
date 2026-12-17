@@ -1,0 +1,1 @@
+List all writers and readers of the changed field. Plan expand, backfill and contract phases independently. Make backfill resumable and observable; verify old and new versions coexist. Set a rollback cutoff and validate row counts and constraints before removing legacy fields.

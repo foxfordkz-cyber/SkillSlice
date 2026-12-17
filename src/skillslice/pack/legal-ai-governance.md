@@ -1,0 +1,1 @@
+Describe AI use, affected people, deployment locations, meaningful human review, and foreseeable harm. Record jurisdictions and as-of date, then verify classifications with official texts. Produce a system inventory entry and escalate uncertainty about consequential uses to counsel.

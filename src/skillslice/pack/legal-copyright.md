@@ -1,0 +1,1 @@
+Inventory source material, creator, intended uses, and evidence of permission separately. Identify jurisdiction and review date; verify exceptions against authoritative texts rather than relying on attribution. Record replacements for unclear material and refer consequential reuse to copyright counsel.

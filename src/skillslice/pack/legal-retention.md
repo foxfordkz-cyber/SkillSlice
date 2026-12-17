@@ -1,0 +1,1 @@
+Create a retention inventory by record type, purpose, system, and owner. Record jurisdiction and review date; verify minimums, maximums, and exceptions against primary texts. Document deletion verification and conflicts with holds, asking counsel to resolve competing duties.

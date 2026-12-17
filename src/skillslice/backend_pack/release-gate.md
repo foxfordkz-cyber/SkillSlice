@@ -1,0 +1,1 @@
+Fictional Northline team policy: require green integration checks on disposable PostgreSQL and Redis, an identified artifact digest, migration owner, staged rollback instructions, and on-call acceptance. Gate promotion on readiness, queue lag, and error rate. If an incompatible schema step already ran, stop and coordinate forward recovery rather than blindly rolling back.

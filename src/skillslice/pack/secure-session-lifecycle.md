@@ -1,0 +1,1 @@
+Diagram session creation, renewal, expiration, and revocation. Tie each transition to an explicit user or service event. Verify logout, privilege changes, and expiration using test accounts, and document which sessions remain active after each event.

@@ -1,0 +1,1 @@
+Put critical invariants in constraints and transaction boundaries. Check the actual query shape before adding indexes. Use additive, reversible migrations where possible and describe backfill and rollback. Test concurrent writes rather than assuming application-level prechecks prevent races. Separate test and production credentials.

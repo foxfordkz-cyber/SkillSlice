@@ -1,0 +1,1 @@
+Write a decision record with context, constraints, two credible alternatives, chosen approach, and observable consequences. Describe the cheapest rollback and specify the metric or future requirement that would reopen the decision. Mark unresolved assumptions separately.

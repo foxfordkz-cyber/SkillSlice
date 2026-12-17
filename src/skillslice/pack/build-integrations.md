@@ -1,0 +1,1 @@
+Write down each external dependency's retry, authentication and timeout policy. Use bounded retries only for safe requests. Distinguish provider errors from local ones and design a rehearsal without claiming a third party was contacted. Include a recovery path for partial updates.

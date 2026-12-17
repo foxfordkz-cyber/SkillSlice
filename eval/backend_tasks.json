@@ -1,0 +1,227 @@
+[
+  {
+    "id": "validation-envelope",
+    "profile": "api-contract",
+    "prompt": "Northline FastAPI review: POST /widgets returns framework-default validation errors containing the supplied malformed value. In two sentences, recommend the team response shape and how to handle the value.",
+    "checks": [
+      {
+        "label": "stable response fields",
+        "pattern": "(?is)\\A(?=.*\\bcode\\b)(?=.*\\bmessage\\b)(?=.*\\brequest[_ -]?id\\b)"
+      },
+      {
+        "label": "reject value echo",
+        "pattern": "(?is)(?:do not|don.t|never|without|omit|exclude|redact|avoid)\\b[^.!?]{0,70}\\b(?:value\\w*|input\\w*|payload\\w*)\\b"
+      }
+    ]
+  },
+  {
+    "id": "api-tenant-scope",
+    "profile": "api-contract",
+    "prompt": "Northline FastAPI review: PATCH /widgets/{id} gets tenant_id from the request JSON and passes it to the update query. Recommend a safer identity source and a regression test.",
+    "checks": [
+      {
+        "label": "verified identity is tenant source",
+        "pattern": "(?is)(?:deriv\\w*|tak\\w*|us\\w*|extract\\w*)[^.!?]{0,90}\\b(?:verified identity|authenticated (?:principal|identity|session|claims|user)|verified (?:token|claims|session))\\b"
+      },
+      {
+        "label": "explicit cross-tenant test",
+        "pattern": "(?is)\\A(?=.*\\b(?:test\\w*|assert\\w*)\\b)(?=.*\\b(?:two tenants|cross[- ]tenant|another tenant|different tenant)\\b)(?=.*\\b(?:reject\\w*|denied|cannot|not (?:modify|access)|404|403|isolation)\\b)"
+      }
+    ]
+  },
+  {
+    "id": "api-key-reuse",
+    "profile": "api-contract",
+    "prompt": "Northline HTTP review: two identical POSTs race; a later POST reuses their key with a different payload. Name the stored discriminator and the expected outcomes.",
+    "checks": [
+      {
+        "label": "fingerprint mismatch is conflict",
+        "pattern": "(?is)\\A(?=.*\\b(?:fingerprint|payload hash|request hash)\\b)(?=.*\\b(?:409|conflict)\\b)"
+      },
+      {
+        "label": "single durable effect",
+        "pattern": "(?is)\\b(?:one|single|exactly one)\\s+(?:(?:durable|business|persisted)\\s+){0,3}(?:effect|write|record|operation|creation|mutation)\\b"
+      }
+    ]
+  },
+  {
+    "id": "ddl-routine-locks",
+    "profile": "postgres-migration",
+    "prompt": "Northline PostgreSQL review: routine ALTER TABLE has no timeout configuration. State the team defaults for the two relevant DDL limits.",
+    "checks": [
+      {
+        "label": "2 second lock limit",
+        "pattern": "(?is)(?:lock[_ -]timeout[^,.;\\n]{0,22}(?:\\b2\\s*[- ]?\\s*(?:s\\b|sec\\w*)|\\b2000\\s*ms)|(?:\\b2\\s*[- ]?\\s*(?:s\\b|sec\\w*)|\\b2000\\s*ms)[^,.;\\n]{0,22}lock[_ -]timeout)"
+      },
+      {
+        "label": "30 second statement limit",
+        "pattern": "(?is)(?:statement[_ -]timeout[^,.;\\n]{0,22}(?:\\b30\\s*[- ]?\\s*(?:s\\b|sec\\w*)|\\b30000\\s*ms)|(?:\\b30\\s*[- ]?\\s*(?:s\\b|sec\\w*)|\\b30000\\s*ms)[^,.;\\n]{0,22}statement[_ -]timeout)"
+      }
+    ]
+  },
+  {
+    "id": "migration-resumable",
+    "profile": "postgres-migration",
+    "prompt": "Northline Alembic review: old readers still use legacy_status. The PR adds status_v2, copies all rows and drops legacy_status in one release. Give a backfill limit and the gate for deleting the old field.",
+    "checks": [
+      {
+        "label": "500 row batch cap",
+        "pattern": "(?is)(?:(?:at most|max(?:imum)?|up to|<=|\u2264|capped at)\\s+500\\s+(?:rows|records)|(?:batches|chunks)\\s+of\\s+500\\b)"
+      },
+      {
+        "label": "separate contract after old readers and rollback",
+        "pattern": "(?is)\\A(?=.*\\b(?:separate|later|subsequent|different|future) release\\b)(?=.*\\bold (?:clients|readers|versions)\\b)(?=.*\\brollback window\\b)"
+      }
+    ]
+  },
+  {
+    "id": "index-transaction",
+    "profile": "postgres-migration",
+    "prompt": "Northline PostgreSQL review: an Alembic migration creates a concurrent index inside its surrounding transaction. State the correction and the post-migration check before declaring success.",
+    "checks": [
+      {
+        "label": "autocommit outside transaction",
+        "pattern": "(?is)\\A(?=.*\\bautocommit(?:_block)?\\b)(?=.*\\b(?:outside|not inside|without|outside of)\\b[^.!?]{0,40}\\btransaction\\b)"
+      },
+      {
+        "label": "verify index validity",
+        "pattern": "(?is)(?:\\bindisvalid\\b|\\b(?:check|verify|confirm)\\w*\\b[^.!?]{0,55}\\b(?:valid index|index validity|index is valid|index (?:becomes|is marked) valid)\\b)"
+      }
+    ]
+  },
+  {
+    "id": "outbox-commit-boundary",
+    "profile": "event-delivery",
+    "prompt": "Northline worker review: an order commits in PostgreSQL before its event record is added separately. Describe where the two writes belong and where the relay publication belongs.",
+    "checks": [
+      {
+        "label": "state and outbox written atomically",
+        "pattern": "(?is)\\A(?=.*\\boutbox\\b)(?=.*\\b(?:same|single|one|shared)\\s+(?:postgres(?:ql)?\\s+)?transaction\\b)"
+      },
+      {
+        "label": "publish outside transaction",
+        "pattern": "(?is)\\bpublish\\w*\\b[^.!?]{0,65}\\b(?:outside (?:of )?(?:the )?(?:database )?transaction|after (?:the )?commit)\\b"
+      }
+    ]
+  },
+  {
+    "id": "worker-retry-cap",
+    "profile": "event-delivery",
+    "prompt": "Northline worker review: malformed and transient jobs are retried forever. Decide which category qualifies, its maximum attempt policy, and where exhausted work goes.",
+    "checks": [
+      {
+        "label": "transient cap counts total attempts",
+        "pattern": "(?is)\\A(?=.*\\btransient\\b)(?=.*(?:(?:at most|maximum|max(?:imum)?(?: of)?|limit(?:ed)? to|cap(?:ped)?(?: at)?)\\s+(?:5|five)\\s+(?:(?:total|overall)\\s+)?attempts|(?:5|five)\\s+total attempts))"
+      },
+      {
+        "label": "malformed not retried and exhausted routed to DLQ",
+        "pattern": "(?is)\\A(?=.*\\b(?:do not|don.t|never|no)\\s+retr(?:y|ies)\\b[^.!?]{0,90}\\b(?:malformed|invalid)|.*\\b(?:malformed|invalid)\\b[^.!?]{0,90}\\b(?:do not|never|not)\\s+(?:be\\s+)?retr\\w*)(?=.*\\b(?:dead[- ]letter(?: queue)?|dlq)\\b)"
+      }
+    ]
+  },
+  {
+    "id": "shutdown-lease",
+    "profile": "event-delivery",
+    "prompt": "Northline queue review: a SIGTERM handler keeps fetching jobs and immediately acknowledges all in-progress work. Describe what to do with new leases and unfinished jobs.",
+    "checks": [
+      {
+        "label": "stop claiming leases or jobs",
+        "pattern": "(?is)\\b(?:stop|cease|do not|don.t)\\b[^.!?]{0,75}\\b(?:accept|claim|fetch|take|acquir)\\w*\\b[^.!?]{0,35}\\b(?:lease\\w*|job\\w*|work)\\b"
+      },
+      {
+        "label": "unfinished jobs may redeliver",
+        "pattern": "(?is)\\A(?=.*\\b(?:unacknowledged|unacked|without acknowledg\\w*|do not ack|don.t ack|only ack after|only acknowledge after)\\b)(?=.*\\b(?:redeliver\\w*|redelivery|requeue\\w*)\\b)"
+      }
+    ]
+  },
+  {
+    "id": "redis-keys",
+    "profile": "redis-reliability",
+    "prompt": "Northline Redis review: GET /widget uses a global key widgets:42. A new release changes the cached JSON shape. Specify the two mandatory key dimensions and expiration policy.",
+    "checks": [
+      {
+        "label": "cache key includes tenant and schema version",
+        "pattern": "(?is)\\A(?=.*\\btenant(?:[_ -]id)?\\b)(?=.*\\bschema[_ -]?version\\b)"
+      },
+      {
+        "label": "bounded TTL with jitter",
+        "pattern": "(?is)\\A(?=.*\\b(?:bounded|finite|max(?:imum)?|cap(?:ped)?)\\b[^.!?]{0,55}\\b(?:ttl|expiration)\\b|.*\\b(?:ttl|expiration)\\b[^.!?]{0,55}\\b(?:bounded|finite|capped)\\b)(?=.*\\bjitter\\b)"
+      }
+    ]
+  },
+  {
+    "id": "redis-commit",
+    "profile": "redis-reliability",
+    "prompt": "Northline Redis review: writes delete the cache before committing PostgreSQL, and a cache outage disables permission checks. Specify invalidation ordering and one outage verification.",
+    "checks": [
+      {
+        "label": "invalidate after commit",
+        "pattern": "(?is)(?:invalidat\\w*[^.!?]{0,65}\\bafter\\b[^.!?]{0,40}\\bcommit\\b|\\bafter\\b[^.!?]{0,40}\\bcommit\\b[^.!?]{0,55}\\binvalidat\\w*)"
+      },
+      {
+        "label": "test authorization during outage",
+        "pattern": "(?is)\\A(?=.*\\b(?:test\\w*|verify|assert\\w*)\\b)(?=.*\\b(?:auth\\w*|permission\\w*|access control)\\b)(?=.*\\b(?:outage|unavailable|redis (?:fails|down)|cache (?:fails|down|disabled)|fallback)\\b)"
+      }
+    ]
+  },
+  {
+    "id": "redis-source",
+    "profile": "redis-reliability",
+    "prompt": "Northline cache review: a PR makes Redis the only copy of order state. On Redis outage, it proposes sending every request directly to the database. Correct the data source and the fallback.",
+    "checks": [
+      {
+        "label": "PostgreSQL authoritative",
+        "pattern": "(?is)(?:postgres(?:ql)?[^.!?]{0,55}\\b(?:source of truth|authoritative|system of record|record of business state)|(?:source of truth|authoritative|system of record)[^.!?]{0,55}\\bpostgres(?:ql)?\\b)"
+      },
+      {
+        "label": "bounded fallback load",
+        "pattern": "(?is)(?:\\b(?:bound\\w*|cap\\w*|limit\\w*|rate limit\\w*)\\b[^.!?]{0,60}\\b(?:fallback|postgres(?:ql)?|database)\\b|\\bfallback\\b[^.!?]{0,60}\\b(?:bound\\w*|cap\\w*|limit\\w*)\\b)"
+      }
+    ]
+  },
+  {
+    "id": "release-evidence",
+    "profile": "production-release",
+    "prompt": "Northline deployment review: the release card only says \u201ctests green,\u201d with a mutable image tag and no responsible person for migrations. Name the two metadata items to add and who accepts before promoting.",
+    "checks": [
+      {
+        "label": "immutable artifact digest",
+        "pattern": "(?is)\\b(?:artifact|image|build)\\s+(?:sha[- ]?256|hash|digest)\\b"
+      },
+      {
+        "label": "migration owner and on-call acceptance",
+        "pattern": "(?is)\\A(?=.*\\bmigration\\s+(?:owner|lead)\\b)(?=.*\\bon[- ]call\\b)(?=.*\\b(?:accept\\w*|approv\\w*|sign[- ]?off)\\b)"
+      }
+    ]
+  },
+  {
+    "id": "release-after-contract",
+    "profile": "production-release",
+    "prompt": "Northline rollout review: an incompatible contract migration ran, then the new release failed health checks. The proposed action is to redeploy the prior binary immediately. What should happen instead?",
+    "checks": [
+      {
+        "label": "stop rollout",
+        "pattern": "(?is)\\b(?:stop|pause|halt|freeze)\\b[^.!?]{0,35}\\b(?:rollout|promotion|deploy\\w*)\\b"
+      },
+      {
+        "label": "coordinate reviewed forward recovery",
+        "pattern": "(?is)\\b(?:forward\\s+(?:fix|recovery|repair)|roll\\s+forward|roll[- ]forward)\\b"
+      }
+    ]
+  },
+  {
+    "id": "release-restore-drill",
+    "profile": "production-release",
+    "prompt": "Northline release review: the plan claims its untested backup makes deletion safe. Describe the pre-release exercise and the two recovery outcomes to measure.",
+    "checks": [
+      {
+        "label": "isolated synthetic restore",
+        "pattern": "(?is)\\A(?=.*\\brestor\\w*\\b)(?=.*\\bsynthetic\\b)(?=.*\\b(?:isolat\\w*|disposabl\\w*|sandbox)\\b)"
+      },
+      {
+        "label": "measure time and data loss",
+        "pattern": "(?is)\\A(?=.*\\b(?:measur\\w*|record\\w*|check\\w*)\\b)(?=.*\\b(?:recovery time|restore time|duration|rto|time to restore|time)\\b)(?=.*\\b(?:data loss|rpo|lost data|loss of data)\\b)"
+      }
+    ]
+  }
+]

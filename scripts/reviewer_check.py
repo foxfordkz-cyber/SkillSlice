@@ -31,6 +31,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -278,6 +279,63 @@ def scenario(run, work):
     )
 
 
+def check_dependencies(run, wheel):
+    with zipfile.ZipFile(wheel) as archive:
+        (meta,) = [n for n in archive.namelist() if n.endswith(".dist-info/METADATA")]
+        lines = archive.read(meta).decode("utf-8").splitlines()
+    requires = [x for x in lines if x.startswith("Requires-Dist:")]
+    run.expect(
+        all("extra ==" in x for x in requires),
+        f"wheel has no mandatory dependency ({len(requires)} requirements, all behind extras)",
+    )
+
+
+def tokens_check(run, python, work, *, with_tokens):
+    tokenizer = work / "tokenizer.json"
+    tokenizer.write_text("{}")
+    got = subprocess.run(
+        [str(python), "-c", "import tokenizers"],
+        env=run.env,
+        capture_output=True,
+        check=False,
+    )
+    run.expect(
+        (got.returncode == 0) == with_tokens,
+        f"tokenizers {'installed' if with_tokens else 'absent'} in the venv",
+    )
+    if not with_tokens:
+        got = run.skillslice(
+            "plan --tokenizer without the tokens extra",
+            "plan",
+            "--profile",
+            PROFILE,
+            "--budget",
+            2800,
+            "--tokenizer",
+            tokenizer,
+            expect=2,
+        )
+        run.expect(
+            b"skillslice[tokens]" in got.stderr and got.stdout == b"",
+            "install hint on stderr, no output",
+        )
+        return
+    demo = subprocess.run(
+        [str(python), str(ROOT / "scripts" / "token_boundary_demo.py")],
+        cwd=work,
+        env=run.env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    doc = (ROOT / "docs" / "TOKEN_BUDGETS.md").read_text(encoding="utf-8")
+    expected = doc.split("```text\n", 1)[1].split("```", 1)[0]
+    run.expect(
+        demo.returncode == 0 and demo.stdout == expected,
+        "token demo output matches docs/TOKEN_BUDGETS.md",
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -285,6 +343,12 @@ def main():
     )
     parser.add_argument(
         "--keep", action="store_true", help="Keep the temporary directory"
+    )
+    parser.add_argument(
+        "--with-tokens",
+        action="store_true",
+        help="Also install the optional tokenizers package (from your package"
+        " index) and run the token-budget tests and demo against the wheel",
     )
     args = parser.parse_args()
     started = time.monotonic()
@@ -311,6 +375,19 @@ def main():
             ],
             check=True,
         )
+        if args.with_tokens:
+            subprocess.run(
+                [
+                    str(python),
+                    "-m",
+                    "pip",
+                    "install",
+                    "-q",
+                    "--disable-pip-version-check",
+                    "tokenizers>=0.21,<1",
+                ],
+                check=True,
+            )
         work = temp / "work"
         for name in before:
             (work / name).parent.mkdir(parents=True, exist_ok=True)
@@ -341,6 +418,8 @@ def main():
         run.expect(
             tests.returncode == 0, f"unit tests against the installed wheel: {summary}"
         )
+        check_dependencies(run, wheel)
+        tokens_check(run, python, work, with_tokens=args.with_tokens)
         scenario(run, work)
         after = {name: digest(ROOT / name) for name in before}
         run.expect(after == before, "repository files unchanged")

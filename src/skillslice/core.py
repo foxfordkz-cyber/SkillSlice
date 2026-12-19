@@ -15,6 +15,7 @@ MAX_PACK = 2048
 MAX_MANIFEST = 524_288
 PATTERN = re.compile(r"[^\W_]+\*?(?: [^\W_]+\*?)*\Z")
 MAX_FILE = 32_768
+PLAN_LIMIT = 1_000_000
 HEADER = "# SkillSlice context\n\n"
 SECRET = re.compile(
     r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----"
@@ -280,7 +281,7 @@ class Plan:
 def plan(
     pack: Pack, budget: int, tags=(), explicit=(), count: Callable = byte_count
 ) -> Plan:
-    if type(budget) is not int or not 1 <= budget <= 1_000_000:
+    if type(budget) is not int or not 1 <= budget <= PLAN_LIMIT:
         raise PackError("Budget must be between 1 and 1000000")
     if not all(valid(tag) for tag in tags):
         raise PackError("Invalid tag")

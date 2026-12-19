@@ -4,7 +4,15 @@ import json
 import re
 from pathlib import Path
 
-from .core import MAX_FILE, PackError, byte_count, plan, read_bytes, write_new_file
+from .core import (
+    MAX_FILE,
+    PLAN_LIMIT,
+    PackError,
+    byte_count,
+    plan,
+    read_bytes,
+    write_new_file,
+)
 
 
 def build_native(pack, profile, budget, count=byte_count):
@@ -18,7 +26,12 @@ def build_native(pack, profile, budget, count=byte_count):
     ) or f"Load the required {profile} workflow cards together."
     # JSON quoted strings are valid YAML scalars and do not interpolate content.
     header = f"---\nname: {name}\ndescription: {json.dumps(description, ensure_ascii=False)}\n---\n\n"
-    rendered = plan(pack, budget, explicit=mandatory, count=count)
+    if type(budget) is not int or not 1 <= budget <= PLAN_LIMIT:
+        raise PackError("Budget must be between 1 and 1000000")
+    # Measure only the delivered document. Token counts are not additive: with
+    # some tokenizers the front matter and body together cost fewer tokens than
+    # the body alone, so a separate body check would refuse a file that fits.
+    rendered = plan(pack, PLAN_LIMIT, explicit=mandatory, count=count)
     output = header + rendered.text
     if byte_count(output) > MAX_FILE:
         raise PackError("Export exceeds the 32 KiB portable-file limit")

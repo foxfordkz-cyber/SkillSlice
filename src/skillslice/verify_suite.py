@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 
 from .core import PackError, _read, valid
-from .native_export import build_native
+from .native_export import build_native, read_export
 
 PATH_COMPONENT = re.compile(r"[A-Za-z0-9_.-]{1,64}")
 HEADING = re.compile(r"^## ([a-z0-9][a-z0-9-]{0,47})[ \t]*$", re.MULTILINE)
@@ -62,12 +62,14 @@ def verify_suite(pack, manifest: Path):
         if file.name != "SKILL.md" or file.parent.name != name:
             raise PackError(f"Expected SKILL.md in a directory named {name}")
         planned = pack.closure(pack.resolve_profile(profile))
-        if not file.exists():
+        actual = read_export(file)
+        if actual is None:
             status, missing = "missing", planned
         else:
-            actual = _read(file)
-            actual_ids = set(HEADING.findall(actual))
-            status = "current" if actual == expected else "stale"
+            # Undecodable or oversized bytes are drift of the artifact (exit 1).
+            text = actual.decode("utf-8", errors="replace")
+            actual_ids = set(HEADING.findall(text))
+            status = "current" if actual == expected.encode("utf-8") else "stale"
             missing = tuple(x for x in planned if x not in actual_ids)
         checks.append(
             {

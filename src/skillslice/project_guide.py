@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from .core import PackError
+from .core import PackError, write_new_file
 
 GUIDE_FILES = {"codex": "AGENTS.md", "claude": "CLAUDE.md", "gemini": "GEMINI.md"}
 
@@ -30,8 +30,7 @@ def write_new_guide(path: Path, filename: str, output: str):
     if path.name != filename:
         raise PackError(f"Use an output named {filename}")
     try:
-        with path.open("xb") as handle:
-            handle.write(output.encode("utf-8"))
+        write_new_file(path, output.encode("utf-8"))
     except FileExistsError as exc:
         raise PackError(
             "Project guide already exists; review and merge it manually"

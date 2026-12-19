@@ -52,6 +52,22 @@ without printing content. A matching heading is not proof the card is present
 or correct; if the bytes differ, the export fails either way. Configuration
 and output are local only; the inventory does not confer read/write privileges.
 
+Exit codes follow one rule: 1 means the artifact drifted, 2 means the
+request or its inputs are invalid. An export that is missing, differs by one
+byte, is not valid UTF-8 or exceeds 32 KiB is drift (1), in `verify-native`
+and in `verify-suite`, which still reports every other export. An unknown
+profile, a dependency cycle or unknown card, a missing card file, an
+inventory budget below the exact native size, a traversal path, or an
+export path that is a symlink, hard link or directory is a configuration or
+safety refusal (2) with no partial report. `export --output` writes to a
+hidden temporary sibling and publishes it with a hard link, so a failed or
+interrupted write leaves no truncated SKILL.md (on filesystems without hard
+links it falls back to an exclusive create that is removed on error).
+
+`python scripts/reviewer_check.py` exercises this contract from a clean
+wheel outside the checkout; `tests/test_budget_contract.py` compares every
+command at budgets B-1, B and B+1 with an independent oracle on seeded graphs.
+
 For small budgets, explain-profile preflights the exact render and outputs the
 direct roots and incoming dependency edges, required size, and deficit. It
 does not output card text, remove dependencies, or issue an external call.

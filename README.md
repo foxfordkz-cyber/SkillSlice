@@ -28,6 +28,30 @@ Use `skillslice explain --profile postgres-migration --native --budget 1000`
 to inspect a blocked build without returning any prompt text. Verification
 returns 1 for a stale/missing artifact and 2 for invalid configuration.
 
+## Review the budget promise in one command
+
+```sh
+python scripts/reviewer_check.py
+```
+
+It builds a wheel, installs it with `--no-index` into a fresh virtual
+environment outside the checkout, runs the unit tests against that wheel and
+then, on temporary copies, checks `postgres-migration`: `verify-suite`
+passes, `explain`/`export` block at exactly B-1 UTF-8 bytes without writing
+a file, an intentional edit of the copy is reported as drift (exit 1), and a
+broken inventory exits 2. It takes a few seconds, uses no model and makes no
+network call from SkillSlice; pass `--wheel` with a prebuilt wheel if pip
+would otherwise fetch setuptools for the build.
+[`tests/test_budget_contract.py`](tests/test_budget_contract.py) checks
+`plan`, `render`, `export`, `explain`, `verify-native` and `verify-suite` on
+40 seeded random dependency graphs plus diamond, chain, cycle and
+missing-card cases with Cyrillic, Kazakh and emoji text, against an oracle
+that does not call the planner.
+
+This checks **size, completeness and drift only**. It does not measure
+whether a model answers better with the skill; that is the separate,
+unchanged [pilot](eval/README.md) below.
+
 ## Custom packs and optional MCP
 
 A custom directory contains a JSON array `pack.json` with entries such as

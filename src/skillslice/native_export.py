@@ -4,7 +4,7 @@ import json
 import re
 from pathlib import Path
 
-from .core import MAX_FILE, PackError, _read, byte_count, plan
+from .core import MAX_FILE, PackError, byte_count, plan, read_bytes, write_new_file
 
 
 def build_native(pack, profile, budget, count=byte_count):
@@ -31,8 +31,8 @@ def write_new_skill(path: Path, name: str, output: str):
     if path.name != "SKILL.md" or path.parent.name != name:
         raise PackError(f"Use an existing directory named {name} and a new SKILL.md")
     try:
-        with path.open("xb") as handle:
-            handle.write(output.encode("utf-8"))
+        # All bytes or no file: an interrupted write must not leave a truncated skill.
+        write_new_file(path, output.encode("utf-8"))
     except FileExistsError as exc:
         raise PackError(
             "SKILL.md already exists; export will not overwrite it"
@@ -41,7 +41,25 @@ def write_new_skill(path: Path, name: str, output: str):
         raise PackError("Cannot create SKILL.md in the requested directory") from exc
 
 
-def is_current_skill(path: Path, name: str, output: str) -> bool:
+def read_export(path: Path):
+    """Return an exported file's bytes (at most MAX_FILE + 1), or None if absent.
+
+    Content that is not valid UTF-8 or exceeds the portable limit cannot match
+    a fresh build, so callers report it as drift rather than bad configuration.
+    """
+    if not path.is_symlink() and not path.exists():
+        return None
+    return read_bytes(path, max_bytes=MAX_FILE)
+
+
+def skill_status(path: Path, name: str, output: str) -> str:
     if path.name != "SKILL.md" or path.parent.name != name:
         raise PackError(f"Expected a SKILL.md in a directory named {name}")
-    return _read(path) == output
+    actual = read_export(path)
+    if actual is None:
+        return "missing"
+    return "current" if actual == output.encode("utf-8") else "stale"
+
+
+def is_current_skill(path: Path, name: str, output: str) -> bool:
+    return skill_status(path, name, output) == "current"

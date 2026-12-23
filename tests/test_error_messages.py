@@ -8,13 +8,16 @@ line is the only thing wrong with it.
 
 import io
 import json
+import shlex
 import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 
-from skillslice.cli import main
+from skillslice.cli import BACKEND, DEFAULT, main
+from skillslice.core import Pack, PackError, byte_count
 from skillslice.locate import line_of, syntax_error
+from skillslice.native_export import export_command
 
 try:
     from skillslice.mcp_server import handle
@@ -455,9 +458,20 @@ class DriftNoteTests(Workspace):
         self.write("api-errors.md", "Return a different envelope.\n")
         self.assertIn("does not match the rules. Fix: change the rules", self.notes())
         self.skill.unlink()
-        self.assertIn("this export is missing. Fix: ", self.notes())
-        self.assertEqual(self.export("--output", self.skill)[0], 0)
+        note = self.notes()
+        self.assertIn("this export is missing. Fix: skillslice export ", note)
+        # The advice is a command that works as printed.
+        command = shlex.split(note.partition(" Fix: skillslice ")[2])
+        self.assertEqual(run(*command), (0, "", ""))
         self.assertEqual(self.cli("verify-suite", self.inventory)[0], 0)
+
+    def test_the_command_names_bundled_rules_by_their_option(self):
+        path = Path("skillslice-x", "SKILL.md")
+        for root, source in ((BACKEND, ""), (DEFAULT, " --bundled extended")):
+            self.assertEqual(
+                export_command(Pack.load(root), "x", 900, path),
+                f'skillslice export{source} --profile x --budget 900 --output "{path}"',
+            )
 
     def test_line_endings_are_named_as_the_only_difference(self):
         self.skill.write_bytes(self.skill.read_bytes().replace(b"\n", b"\r\n"))
@@ -467,8 +481,6 @@ class DriftNoteTests(Workspace):
 @unittest.skipUnless(handle, "install .[mcp] to check the text an agent receives")
 class PublicTextTests(Workspace):
     def test_mcp_text_has_no_path_and_no_echoed_argument(self):
-        from skillslice.core import Pack, PackError, byte_count
-
         pack = Pack.load(self.pack)
         (self.pack / "tenant-access.md").unlink()
         for arguments in (

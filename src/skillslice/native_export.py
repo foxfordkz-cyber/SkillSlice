@@ -124,22 +124,31 @@ def skill_status(path: Path, name: str, output: str) -> str:
     return "current" if actual == output.encode("utf-8") else "stale"
 
 
-def drift_note(path: Path, output: str, profile: str, budget: int) -> str:
+def export_command(pack, profile: str, budget: int, path: Path) -> str:
+    """The command that builds this export, ready to copy."""
+    source = f' --pack "{shown(pack.root)}"'
+    if pack.root.parent == Path(__file__).resolve().parent:
+        source = "" if pack.root.name == "backend_pack" else " --bundled extended"
+    return (
+        f"skillslice export{source} --profile {profile} --budget {budget}"
+        f' --output "{shown(path)}"'
+    )
+
+
+def drift_note(pack, path: Path, output: str, profile: str, budget: int) -> str:
     """Explain a stale or missing export; the report itself stays plain JSON."""
     actual = read_export(path)
+    command = export_command(pack, profile, budget, path)
     if actual is None:
-        problem = "this export is missing"
+        return f"{shown(path)}: this export is missing. Fix: {command}"
     elif actual.replace(b"\r\n", b"\n") == output.replace("\r\n", "\n").encode():
         return (
             f"{shown(path)}: only the line endings differ from the rules. Fix: add"
             ' "*.md text eol=lf" to .gitattributes, then check the files out again'
         )
-    else:
-        problem = "this export does not match the rules"
     return (
-        f"{shown(path)}: {problem}. Fix: change the rules, not this file; delete it"
-        f" if it is there, then run export with the same --pack or --bundled,"
-        f" --profile {profile} --budget {budget} --output and this path"
+        f"{shown(path)}: this export does not match the rules. Fix: change the rules,"
+        f" not this file; then delete this file and run: {command}"
     )
 
 

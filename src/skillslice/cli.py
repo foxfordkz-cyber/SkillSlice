@@ -147,7 +147,7 @@ def main(argv=None):
                 )
             )
             if not matches:
-                note = drift_note(args.file, output, args.profile, args.budget)
+                note = drift_note(pack, args.file, output, args.profile, args.budget)
                 print(f"skillslice: {note}", file=sys.stderr)
             return 0 if matches else 1
         if args.command == "export":

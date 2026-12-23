@@ -121,7 +121,7 @@ def verify_suite(pack, manifest: Path, notes: list | None = None):
             status = "current" if actual == expected.encode("utf-8") else "stale"
             missing = tuple(x for x in planned if x not in actual_ids)
         if status != "current" and notes is not None:
-            notes.append(drift_note(file, expected, profile, budget))
+            notes.append(drift_note(pack, file, expected, profile, budget))
         checks.append(
             {
                 "file": relative,

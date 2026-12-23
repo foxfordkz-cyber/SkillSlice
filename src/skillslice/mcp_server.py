@@ -148,7 +148,8 @@ def build_server(pack, count=byte_count, unit="utf8_bytes"):
         try:
             return response(handle(pack, count, args))
         except PackError as exc:
-            return response(str(exc), error=True)
+            # The public text has no local path and no echoed argument.
+            return response(exc.public, error=True)
 
     return server
 

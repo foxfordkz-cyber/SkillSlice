@@ -10,6 +10,16 @@ from dataclasses import dataclass, field
 from hashlib import sha256
 from pathlib import Path
 
+from .locate import (
+    closest,
+    line_at,
+    line_of,
+    nearest,
+    repeated_key,
+    shown,
+    syntax_error,
+)
+
 SLUG = re.compile(r"[a-z0-9][a-z0-9-]{0,47}\Z")
 MAX_PACK = 2048
 MAX_MANIFEST = 524_288
@@ -17,6 +27,7 @@ PATTERN = re.compile(r"[^\W_]+\*?(?: [^\W_]+\*?)*\Z")
 MAX_FILE = 32_768
 PLAN_LIMIT = 1_000_000
 HEADER = "# SkillSlice context\n\n"
+CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
 SECRET = re.compile(
     r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----"
     r"|\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"
@@ -27,7 +38,94 @@ SECRET = re.compile(
 
 
 class PackError(ValueError):
+    """A refusal. ``str()`` is for the person at the terminal.
+
+    ``public`` is what an MCP client may see: no local path and nothing the
+    model sent.
+    """
+
+    def __init__(self, message, *, public=None):
+        super().__init__(message)
+        self.public = message if public is None else public
+
+
+def located(path, line, problem, fix, *, public):
+    where = f"{shown(path)}:{line}" if line else shown(path)
+    return PackError(f"{where}: {problem}. Fix: {fix}", public=public)
+
+
+def quoted(value):
+    """Show a value from a file without control characters or a credential."""
+    text = repr(value)
+    if SECRET.search(str(value)):
+        return "(hidden, looks like a credential)"
+    return text if len(text) <= 60 else text[:57] + "..."
+
+
+class _RepeatedKey(Exception):
     pass
+
+
+def _unique(pairs):
+    row = dict(pairs)
+    if len(row) != len(pairs):
+        raise _RepeatedKey
+    return row
+
+
+class JsonFile:
+    """A parsed JSON file that can point an error at the line of a value."""
+
+    def __init__(self, path, *, public, missing, max_bytes=MAX_FILE):
+        self.path, self.public = path, public
+        if not (path.is_symlink() or path.exists()):
+            raise located(path, None, "file not found", missing, public=public)
+        self.text = _read(path, max_bytes=max_bytes)
+        try:
+            self.data = json.loads(self.text, object_pairs_hook=_unique)
+        except _RepeatedKey:
+            key, line, first = repeated_key(self.text) or ("?", None, "?")
+            raise located(
+                path,
+                line,
+                f"{quoted(key)} is already defined on line {first}",
+                "rename or delete one of them",
+                public=public,
+            ) from None
+        except json.JSONDecodeError as exc:
+            raise located(path, *syntax_error(self.text, exc), public=public) from exc
+        except (ValueError, RecursionError) as exc:
+            raise located(
+                path, None, "cannot parse this JSON", "simplify it", public=public
+            ) from exc
+
+    def error(self, keys, problem, fix, *, public=None):
+        line = line_of(self.text, keys)
+        return located(self.path, line, problem, fix, public=public or self.public)
+
+    def check_fields(self, keys, row, allowed, required, what):
+        """Refuse unknown and missing fields of the object at keys."""
+        if not isinstance(row, dict):
+            raise self.error(
+                keys, f"{what} must be an object", f"write the fields {allowed}"
+            )
+        missing = [name for name in required if name not in row]
+        for name in row:
+            if name in allowed:
+                continue
+            meant = nearest(name, missing)
+            fix = (
+                f'rename it to "{meant}"'
+                if meant
+                else f"remove it; the fields are {', '.join(allowed)}"
+            )
+            raise self.error(
+                (*keys, name), f"unknown field {quoted(name)} in {what}", fix
+            )
+        if missing:
+            raise self.error(
+                keys, f'{what} has no "{missing[0]}"', f'add "{missing[0]}"'
+            )
 
 
 @dataclass(frozen=True)
@@ -44,17 +142,29 @@ class ProfileMetadata:
     required_context: tuple[str, ...] = ()
 
 
-def parse_aliases(value):
-    if (
-        not isinstance(value, list)
-        or len(value) > 32
-        or any(
-            not isinstance(item, str) or len(item) > 120 or not PATTERN.fullmatch(item)
-            for item in value
-        )
-    ):
-        raise PackError("Invalid profile aliases")
+def parse_aliases(value, fail):
+    """Validate one list of signal words; fail(index, problem, fix) builds the error."""
+    if not isinstance(value, list) or len(value) > 32:
+        raise fail(None, "expected a list of at most 32 words", 'write ["fastapi"]')
+    for index, item in enumerate(value):
+        if not isinstance(item, str) or len(item) > 120 or not PATTERN.fullmatch(item):
+            raise fail(
+                index,
+                f"invalid signal {quoted(item)}",
+                "use words of letters and digits with single spaces between them;"
+                " a word may end with *",
+            )
     return tuple(value)
+
+
+ID_RULE = (
+    "use 1-48 lowercase letters, digits and hyphens, starting with a letter or digit"
+)
+
+
+def id_fix(value):
+    slug = re.sub(r"[^a-z0-9]+", "-", str(value).lower()).strip("-")[:48]
+    return f'{ID_RULE}, for example "{slug if valid(slug) else "api-errors"}"'
 
 
 @dataclass
@@ -64,86 +174,149 @@ class Pack:
     profiles: dict[str, tuple[str, ...]] = field(default_factory=dict)
     metadata: dict[str, ProfileMetadata] = field(default_factory=dict)
 
+    # The parsed files, kept to name a line in later errors.
+    cards: JsonFile | None = field(default=None, repr=False, compare=False)
+    workflows: JsonFile | None = field(default=None, repr=False, compare=False)
+
     @classmethod
     def load(cls, root: Path):
+        public = "Cannot load pack manifest"
         try:
             root = root.resolve(strict=True)
-            rows = json.loads(_read(root / "pack.json", max_bytes=MAX_MANIFEST))
-        except (OSError, ValueError, RuntimeError) as exc:
-            raise PackError("Cannot load pack manifest") from exc
+        except (OSError, RuntimeError) as exc:
+            raise located(
+                root,
+                None,
+                "pack directory not found",
+                "pass --pack the directory that contains pack.json",
+                public=public,
+            ) from exc
+        if not root.is_dir():
+            raise located(
+                root,
+                None,
+                "this is a file, not a pack directory",
+                f"pass its directory: --pack {shown(root.parent)}",
+                public=public,
+            )
+        source = JsonFile(
+            root / "pack.json",
+            public=public,
+            missing="create it with a list of cards, for example"
+            ' [{"id": "api-errors", "tags": ["fastapi"], "requires": []}]',
+            max_bytes=MAX_MANIFEST,
+        )
+        rows = source.data
         if not isinstance(rows, list) or not 1 <= len(rows) <= MAX_PACK:
-            raise PackError("Expected 1–2048 manifest entries")
+            raise source.error(
+                (),
+                f"expected a list of 1-{MAX_PACK} cards",
+                'write [{"id": "api-errors", "tags": ["fastapi"], "requires": []}]',
+            )
         skills = {}
-        for row in rows:
-            if not isinstance(row, dict) or set(row) != {"id", "tags", "requires"}:
-                raise PackError("Each entry needs id, tags and requires")
-            name, tags, deps = row["id"], row["tags"], row["requires"]
-            if not valid(name) or not all(
-                isinstance(seq, list)
-                and len(seq) <= 16
-                and all(valid(s) for s in seq)
-                and len(set(seq)) == len(seq)
-                for seq in (tags, deps)
-            ):
-                raise PackError("Invalid skill metadata")
+        for index, row in enumerate(rows):
+            fields = ("id", "tags", "requires")
+            source.check_fields((index,), row, fields, fields, f"card {index + 1}")
+            name = row["id"]
+            if not valid(name):
+                raise source.error(
+                    (index, "id"), f"invalid card ID {quoted(name)}", id_fix(name)
+                )
+            for key in ("tags", "requires"):
+                _check_ids(source, (index, key), row[key], 16)
             if name in skills:
-                raise PackError("Duplicate skill ID")
-            skills[name] = Skill(name, tuple(tags), tuple(deps))
-        pack = cls(root, skills)
+                first = line_of(source.text, (list(skills).index(name), "id"))
+                raise source.error(
+                    (index, "id"),
+                    f'card "{name}" is already defined on line {first}',
+                    "rename or delete one of them",
+                )
+            skills[name] = Skill(name, tuple(row["tags"]), tuple(row["requires"]))
+        pack = cls(root, skills, cards=source)
+        for index, skill in enumerate(skills.values()):
+            for position, other in enumerate(skill.requires):
+                if other not in skills:
+                    raise source.error(
+                        (index, "requires", position),
+                        f'card "{skill.name}" requires "{other}",'
+                        " which is not in this file",
+                        f"{closest(other, skills)} Otherwise add a card with that ID",
+                    )
         pack.closure(tuple(skills))
         profile_path = root / "profiles.json"
         if profile_path.is_symlink() or profile_path.exists():
-            try:
-                profiles = json.loads(_read(profile_path, max_bytes=MAX_MANIFEST))
-            except (ValueError, OSError, RecursionError) as exc:
-                raise PackError("Cannot load profiles") from exc
-            if not isinstance(profiles, dict) or len(profiles) > 32:
-                raise PackError("Expected at most 32 named profiles")
-            for name, entry in profiles.items():
-                ids = entry
-                if isinstance(entry, dict):
-                    if set(entry) - {
-                        "skills",
-                        "description",
-                        "signals",
-                        "context_guard",
-                    }:
-                        raise PackError("Unknown profile metadata field")
-                    ids = entry.get("skills")
-                    description = entry.get("description", "")
-                    groups = entry.get("signals", [])
-                    if (
-                        not isinstance(description, str)
-                        or len(description) > 180
-                        or not all(ch.isprintable() for ch in description)
-                        or SECRET.search(description)
-                        or not isinstance(groups, list)
-                        or len(groups) not in {0, 2}
-                    ):
-                        raise PackError("Invalid profile description or signal groups")
-                    aliases = tuple(parse_aliases(group) for group in groups)
-                    if any(not group for group in aliases):
-                        raise PackError("Profile signal groups must not be empty")
-                    pack.metadata[name] = ProfileMetadata(
-                        description,
-                        aliases,
-                        parse_aliases(entry.get("context_guard", [])),
-                    )
-                if (
-                    not valid(name)
-                    or not isinstance(ids, list)
-                    or not 1 <= len(ids) <= 12
-                    or any(not valid(x) or x not in skills for x in ids)
-                    or len(set(ids)) != len(ids)
-                ):
-                    raise PackError("Invalid profile skill IDs")
-                pack.profiles[name] = tuple(ids)
+            pack._load_profiles(profile_path)
         return pack
+
+    def _load_profiles(self, path):
+        source = self.workflows = JsonFile(
+            path,
+            public="Cannot load profiles",
+            missing="create it",
+            max_bytes=MAX_MANIFEST,
+        )
+        if not isinstance(source.data, dict) or len(source.data) > 32:
+            raise source.error(
+                (),
+                "expected an object with at most 32 named profiles",
+                'write {"api-contract": {"skills": ["api-errors"]}}',
+            )
+        for name, entry in source.data.items():
+            if not valid(name):
+                raise source.error(
+                    (name,), f"invalid profile ID {quoted(name)}", id_fix(name)
+                )
+            ids, keys = entry, (name,)
+            if isinstance(entry, dict):
+                source.check_fields(
+                    (name,),
+                    entry,
+                    ("skills", "description", "signals", "context_guard"),
+                    ("skills",),
+                    f'profile "{name}"',
+                )
+                ids, keys = entry["skills"], (name, "skills")
+                self.metadata[name] = _metadata(source, name, entry)
+            _check_ids(source, keys, ids, 12)
+            if not ids:
+                raise source.error(
+                    keys, f'profile "{name}" has no cards', "list at least one card ID"
+                )
+            for position, card in enumerate(ids):
+                if card not in self.manifest:
+                    raise source.error(
+                        (*keys, position),
+                        f'profile "{name}" names card "{card}",'
+                        " which is not in pack.json",
+                        closest(card, self.manifest),
+                    )
+            self.profiles[name] = tuple(ids)
 
     def resolve_profile(self, name):
         if not valid(name) or name not in self.profiles:
-            raise PackError("Unknown profile; list available profile IDs")
+            path = self.root / "profiles.json"
+            raise located(
+                path,
+                None,
+                f"no profile {quoted(name)} in this pack",
+                f"{closest(name, self.profiles)}"
+                ' "skillslice profiles" lists them; choose another pack with'
+                " --pack or --bundled",
+                public="Unknown profile; list available profile IDs",
+            )
         return self.profiles[name]
+
+    def profile_error(self, name, problem, fix, *, public):
+        """An error about a profile, at its line in profiles.json when known."""
+        if self.workflows is None:
+            return PackError(f"{problem}. Fix: {fix}", public=public)
+        return self.workflows.error((name,), problem, fix, public=public)
+
+    def _card_error(self, name, keys, problem, fix, *, public):
+        if self.cards is None:
+            return PackError(f"{problem}. Fix: {fix}", public=public)
+        index = list(self.manifest).index(name)
+        return self.cards.error((index, *keys), problem, fix, public=public)
 
     def closure(self, names):
         ordered: dict[str, None] = {}
@@ -160,7 +333,7 @@ class Pack:
                 if name in ordered:
                     continue
                 if name in pending or name not in self.manifest:
-                    raise PackError("Unknown skill or dependency cycle")
+                    raise self._closure_error(name, [x for x, open_ in stack if open_])
                 pending.add(name)
                 stack.append((name, True))
                 stack.extend(
@@ -168,17 +341,134 @@ class Pack:
                 )
         return tuple(ordered)
 
+    def _closure_error(self, name, path):
+        """path holds the cards being expanded, outermost first."""
+        public = "Unknown skill or dependency cycle"
+        if name not in self.manifest:
+            return located(
+                self.root / "pack.json",
+                None,
+                f"no card {quoted(name)} in this pack",
+                f'{closest(name, self.manifest)} "skillslice list" shows all cards',
+                public=public,
+            )
+        parent = path[-1]
+        position = self.manifest[parent].requires.index(name)
+        return self._card_error(
+            parent,
+            ("requires", position),
+            "cards require each other in a circle: "
+            + " -> ".join((*path[path.index(name) :], name)),
+            f'remove "{name}" from "requires" of "{parent}",'
+            " or move the shared rule to a third card",
+            public=public,
+        )
+
     def body(self, name):
         if name not in self.manifest:
-            raise PackError("Unknown skill")
-        content = _read(self.root / f"{name}.md")
+            raise self._closure_error(name, [])
+        path = self.root / f"{name}.md"
+        if not (path.is_symlink() or path.exists()):
+            raise self._card_error(
+                name,
+                ("id",),
+                f'card "{name}" has no file {name}.md',
+                f"create {shown(path)} or remove the card",
+                public="Unreadable or non-UTF-8 pack file",
+            )
+        content = _read(path)
         if not content.strip():
-            raise PackError(f"Empty skill: {name}")
-        if SECRET.search(content):
-            raise PackError(f"Possible credential in skill: {name}")
-        if any(ord(ch) < 32 and ch not in "\n\t\r" for ch in content):
-            raise PackError(f"Control characters in skill: {name}")
+            raise located(
+                path,
+                1,
+                "the card is empty",
+                "write the rule, or remove the card from pack.json",
+                public=f"Empty skill: {name}",
+            )
+        found = SECRET.search(content)
+        if found:
+            raise located(
+                path,
+                line_at(content, found.start()),
+                "Possible credential in this line",
+                "remove it from the card, and revoke it if it is real",
+                public=f"Possible credential in skill: {name}",
+            )
+        found = CONTROL.search(content)
+        if found:
+            raise located(
+                path,
+                line_at(content, found.start()),
+                f"control character {found.group()!r} in this line",
+                "delete it",
+                public=f"Control characters in skill: {name}",
+            )
         return content
+
+
+def _check_ids(source, keys, value, limit):
+    """Require a list of unique IDs at keys."""
+    label = f'"{keys[-1]}"'
+    if not isinstance(value, list):
+        raise source.error(
+            keys, f"{label} must be a list", 'write a list, for example ["fastapi"]'
+        )
+    if len(value) > limit:
+        raise source.error(
+            keys, f"{label} has {len(value)} items, the limit is {limit}", "split it"
+        )
+    for position, item in enumerate(value):
+        if not valid(item):
+            raise source.error(
+                (*keys, position), f"invalid ID {quoted(item)}", id_fix(item)
+            )
+        if item in value[:position]:
+            raise source.error(
+                (*keys, position), f'"{item}" is listed twice', "delete one of them"
+            )
+
+
+def _metadata(source, name, entry):
+    description = entry.get("description", "")
+    keys = (name, "description")
+    if not isinstance(description, str) or len(description) > 180:
+        raise source.error(
+            keys, "expected a description of at most 180 characters", "shorten it"
+        )
+    if not all(ch.isprintable() for ch in description):
+        raise source.error(
+            keys, "the description has a line break or control character", "delete it"
+        )
+    if SECRET.search(description):
+        raise source.error(
+            keys,
+            "Possible credential in the description",
+            "remove it, and revoke it if it is real",
+        )
+
+    def aliases(value, *keys):
+        def fail(index, problem, fix):
+            where = keys if index is None else (*keys, index)
+            return source.error((name, *where), problem, fix)
+
+        return parse_aliases(value, fail)
+
+    groups = entry.get("signals", [])
+    if (
+        not isinstance(groups, list)
+        or len(groups) not in {0, 2}
+        or any(group == [] for group in groups)
+    ):
+        raise source.error(
+            (name, "signals"),
+            '"signals" must be two non-empty lists of words, or []',
+            'write [["fastapi", "http"], ["errors", "contract"]]',
+        )
+    return ProfileMetadata(
+        description,
+        tuple(aliases(group, "signals", i) for i, group in enumerate(groups)),
+        aliases(entry.get("context_guard", []), "context_guard"),
+    )
 
 
 def valid(value):
@@ -188,17 +478,39 @@ def valid(value):
 def _read(path, *, max_bytes=MAX_FILE):
     data = read_bytes(path, max_bytes=max_bytes)
     if len(data) > max_bytes:
-        raise PackError(f"Pack file exceeds {max_bytes} bytes")
+        raise located(
+            path,
+            None,
+            f"the file is larger than {max_bytes} bytes",
+            "split it into smaller files",
+            public=f"Pack file exceeds {max_bytes} bytes",
+        )
     try:
         return data.decode("utf-8", errors="strict")
     except UnicodeError as exc:
-        raise PackError("Unreadable or non-UTF-8 pack file") from exc
+        utf16 = data.startswith((b"\xff\xfe", b"\xfe\xff"))
+        raise located(
+            path,
+            1 if utf16 else data.count(b"\n", 0, exc.start) + 1,
+            f"the file is {'UTF-16' if utf16 else 'not valid UTF-8 here'}",
+            "save it as UTF-8 in your editor",
+            public=UNREADABLE,
+        ) from exc
+
+
+UNREADABLE = "Unreadable or non-UTF-8 pack file"
 
 
 def read_bytes(path, *, max_bytes=MAX_FILE):
     """Read at most max_bytes + 1 bytes of a regular, single-link, non-symlink file."""
     if path.is_symlink():
-        raise PackError("Symlink files are not allowed")
+        raise located(
+            path,
+            None,
+            "symlinks are not allowed",
+            "replace it with a regular file",
+            public="Symlink files are not allowed",
+        )
     flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
     flags |= getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0)
     try:
@@ -206,10 +518,22 @@ def read_bytes(path, *, max_bytes=MAX_FILE):
         with os.fdopen(fd, "rb") as handle:
             info = os.fstat(handle.fileno())
             if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
-                raise PackError("Only regular, single-link pack files are allowed")
+                raise located(
+                    path,
+                    None,
+                    "this is not a regular file with a single hard link",
+                    "replace it with a plain copy of the file",
+                    public="Only regular, single-link pack files are allowed",
+                )
             return handle.read(max_bytes + 1)
     except OSError as exc:
-        raise PackError("Unreadable or non-UTF-8 pack file") from exc
+        raise located(
+            path,
+            None,
+            f"cannot read this file ({exc.strerror or type(exc).__name__})",
+            "check that it is a file and that you may read it",
+            public=UNREADABLE,
+        ) from exc
 
 
 def write_new_file(path: Path, data: bytes):
@@ -307,14 +631,29 @@ def plan(
         else count(HEADER + "".join(chunks) if chunks else "")
     )
     if spent > budget:
-        raise PackError("Explicit skills and dependencies exceed budget")
+        raise PackError(
+            f"the selected cards and the cards they require need a budget"
+            f" of {spent}, the budget is {budget}. Fix: raise --budget to at least {spent}"
+            " or select fewer cards",
+            public="Explicit skills and dependencies exceed budget",
+        )
     candidates = sorted(
         (-len(tags.intersection(s.tags)), s.name)
         for s in pack.manifest.values()
         if tags.intersection(s.tags)
     )
     if not selected and not candidates:
-        raise PackError("No skills match the supplied tags")
+        known = {tag for skill in pack.manifest.values() for tag in skill.tags}
+        hints = "; ".join(
+            f"{quoted(tag)}: {closest(tag, known)}" for tag in sorted(tags)
+        )
+        raise located(
+            pack.root / "pack.json",
+            None,
+            "no card has the requested tags",
+            hints or "pass a tag, a card or a profile",
+            public="No skills match the supplied tags",
+        )
     omitted = []
     for _, name in candidates:
         if name in selected_ids:

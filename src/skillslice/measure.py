@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from .core import PackError, byte_count
+from .core import PackError, byte_count, located
 
 
 def counter(tokenizer: Path | None):
@@ -11,16 +11,31 @@ def counter(tokenizer: Path | None):
 
     try:
         from tokenizers import Tokenizer
-
-        if not tokenizer.is_file():
-            raise PackError("Tokenizer must be a local file")
+    except ImportError as exc:
+        raise PackError(
+            "--tokenizer needs an optional package."
+            " Fix: python -m pip install 'skillslice[tokens]'"
+        ) from exc
+    if not tokenizer.is_file():
+        raise located(
+            tokenizer,
+            None,
+            "tokenizer file not found",
+            "pass the path of a local tokenizer.json",
+            public="Cannot load local tokenizer",
+        )
+    try:
         encoder = Tokenizer.from_file(str(tokenizer))
         # Serialized tokenizers may feature truncation or padding by default.
         encoder.no_truncation()
         encoder.no_padding()
     except Exception as exc:
-        raise PackError(
-            "Cannot load local tokenizer; install skillslice[tokens]"
+        raise located(
+            tokenizer,
+            None,
+            "this file is not a tokenizer that the tokenizers package can load",
+            "use the tokenizer.json published with your model",
+            public="Cannot load local tokenizer",
         ) from exc
 
     def count(text):

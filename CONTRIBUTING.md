@@ -5,7 +5,8 @@
    tags, and keep required dependencies explicit. Do not include credentials,
    external instructions to execute, or contributor/customer data.
 3. Run `python -m unittest discover -s tests -v`, `skillslice audit` and
-   `python scripts/reviewer_check.py`.
+   `python scripts/reviewer_check.py`. After a change in `examples/parcel-team`
+   rebuild its skills and run `python scripts/measure_tasks.py --update`.
 4. Update the README if the CLI or threat model changes. Do not report a
    context-size reduction as an API bill or a model-quality improvement.
 

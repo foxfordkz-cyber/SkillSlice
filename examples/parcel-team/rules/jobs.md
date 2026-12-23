@@ -1,0 +1,6 @@
+- A task takes IDs, not objects, and reads the row again when it starts. The row may have changed in the queue.
+- Queue a task only after the commit. Otherwise the worker can start before the row is visible.
+- Declare tasks with `acks_late=True` and `reject_on_worker_lost=True`. A task can therefore run twice, so every task must be idempotent.
+- For an email or a payment, first insert a row with a unique key such as `(parcel_id, kind)`. If the insert conflicts, stop. A claim that is still without `sent_at` after 10 minutes goes to a person, because nobody knows whether it was sent.
+- Retry only network errors and 5xx answers: at most 5 times, exponential backoff with jitter. An invalid payload fails at once.
+- `soft_time_limit=50`, `time_limit=60`. Split longer work into several tasks.

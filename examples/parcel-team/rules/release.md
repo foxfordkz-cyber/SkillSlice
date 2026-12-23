@@ -1,0 +1,6 @@
+- Release from `main`, one at a time, before 16:00 and not on Friday. Say who is watching.
+- Run migrations first, then roll out the API, then the workers. The new schema must work with the old code.
+- New behaviour is behind a flag that is off. Turn it on for our test customer, then 10%, then everyone.
+- Watch for 15 minutes: the 5xx rate, the p95 of `GET /parcels` and the age of the oldest job. Stop at a 5xx rate above 1%.
+- A rollback is the previous image. Never run `alembic downgrade` in production; write a new migration.
+- Write the version, the flags and what you saw in the release channel.

@@ -1,0 +1,5 @@
+- Log JSON through `structlog`: `event`, `request_id`, `parcel_id`, `duration_ms`. No sentences built with f-strings.
+- Never log names, phone numbers, addresses, tokens or whole request bodies. An internal ID is enough to find the row.
+- Pass `request_id` to jobs in the task headers, so one parcel can be followed from the request to the worker.
+- `error` means that a person has to act. A retry that will happen by itself is `warning`.
+- One log line for each failed attempt, written where the error is handled. Do not log and raise again.

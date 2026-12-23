@@ -1,0 +1,6 @@
+- Use the shared `httpx.AsyncClient` from `app/clients.py`. A client created for each call opens a new connection each time.
+- Every courier has its own timeouts in the settings, by default 2 s to connect and 5 s to read. Never pass `timeout=None`: one slow courier would then hold all our requests.
+- Retry `GET` twice. Retry `POST` only when the courier accepts an idempotency key.
+- Convert the courier's answer to our own model at the border. No courier field names in `app/services`.
+- An unknown courier status is stored as `unknown` with the raw code. It must not raise an exception.
+- Tests use `respx` with recorded answers and include a timeout and a 500. No test calls a real courier.

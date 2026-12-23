@@ -1,2 +1,5 @@
 integrations/native/**/SKILL.md text eol=lf
 integrations/backend/**/SKILL.md text eol=lf
+# Exports are compared byte by byte, so rules and results keep LF on Windows too.
+examples/**/*.md text eol=lf
+examples/**/*.json text eol=lf

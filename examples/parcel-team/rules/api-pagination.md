@@ -1,0 +1,6 @@
+- Lists use a cursor, not `OFFSET`. Parcels are inserted all the time, and an offset skips or repeats rows.
+- Order by `(created_at, id)`; the cursor is the base64 of the last pair. Clients treat it as opaque.
+- `limit` is 50 by default and 200 at most. Read `limit + 1` rows to know whether a next page exists.
+- Response: `{"items": [...], "next_cursor": "..."}`, with `null` on the last page. Do not return a total count.
+- A cursor that cannot be decoded is error code `invalid_cursor`, status 422.
+- Every new filter needs an index that also covers the sort columns. Attach the `EXPLAIN` output to the pull request.

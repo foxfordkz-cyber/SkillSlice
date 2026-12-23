@@ -1,0 +1,5 @@
+- A backfill is a script in `scripts/backfill/`, not a part of the migration. A migration that updates millions of rows holds locks and cannot be resumed.
+- Work in batches of 1,000 rows by primary key, with a commit after each batch and a pause of 100 ms.
+- Make it safe to start again: select only rows where the new column is still `NULL`, and print the last ID.
+- Run it with `--dry-run` first and write the expected number of rows in the pull request.
+- Afterwards count the rows that are still `NULL`. Only a zero allows the next migration to set `NOT NULL`.

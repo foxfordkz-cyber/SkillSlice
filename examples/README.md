@@ -1,4 +1,11 @@
-# Writing examples
+# Examples
+
+[`parcel-team/`](parcel-team/README.md) is a complete example: the rules of an
+invented backend team, the skills built from them, and a count of the text that
+an agent loads. The other files here are inputs of the
+[measurements](../docs/MEASUREMENTS.md) and of the optional writing cards.
+
+## Writing examples
 
 The 12 JSONL pairs are original synthetic examples, not scraped posts or
 records of what real accounts said. They cover technical forums, video

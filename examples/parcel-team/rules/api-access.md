@@ -1,0 +1,5 @@
+- The customer ID comes from the verified token (`current_customer`), never from the path, the query or the body.
+- Put the owner into the query itself: `where(Parcel.id == parcel_id, Parcel.customer_id == customer.id)`. Do not load first and compare later.
+- Another customer's parcel is 404, not 403. A 403 confirms that the parcel exists.
+- Support staff use the separate `/internal` router. Do not add an `is_admin` branch to a public route.
+- Each new route gets a test with two customers, where the second one asks for the first one's parcel.

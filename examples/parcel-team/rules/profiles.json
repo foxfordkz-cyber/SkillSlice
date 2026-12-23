@@ -1,0 +1,26 @@
+{
+  "api-endpoint": {
+    "skills": ["api-errors", "api-pagination", "api-access", "db-sessions", "testing"],
+    "description": "Use when you add or change an HTTP endpoint: errors, pages, access, transactions, tests."
+  },
+  "schema-change": {
+    "skills": ["db-migrations", "db-backfill", "testing"],
+    "description": "Use when you change a table, write an Alembic migration or fill old rows."
+  },
+  "background-job": {
+    "skills": ["jobs", "testing"],
+    "description": "Use when you add or fix a Celery task or a scheduled job."
+  },
+  "courier-integration": {
+    "skills": ["webhooks", "outbound-http", "testing"],
+    "description": "Use when you call a courier API or receive its webhooks."
+  },
+  "release": {
+    "skills": ["release"],
+    "description": "Use when you prepare, run or roll back a production release."
+  },
+  "dependency-update": {
+    "skills": ["dependencies", "testing"],
+    "description": "Use when you add, update or remove a Python package."
+  }
+}

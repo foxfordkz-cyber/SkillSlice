@@ -1,0 +1,5 @@
+- Versions are locked in `uv.lock`. Change them with `uv add` or `uv lock --upgrade-package NAME`, never by hand.
+- One package for each pull request, with a link to its changelog and a sentence on what affects us.
+- A new package needs a reason in the pull request: what we would write ourselves, who maintains it, which license it has.
+- Run `uv run pip-audit` before you ask for a review.
+- A major version of FastAPI, SQLAlchemy, Pydantic or Celery goes to staging for one day first.

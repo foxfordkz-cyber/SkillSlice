@@ -293,8 +293,17 @@ class Pack:
             self.profiles[name] = tuple(ids)
 
     def resolve_profile(self, name):
+        path = self.root / "profiles.json"
+        if not self.profiles:
+            raise located(
+                path,
+                None,
+                "this pack has no profiles",
+                "create the file with one profile, for example"
+                f' {{"api-contract": {{"skills": ["{next(iter(self.manifest))}"]}}}}',
+                public="Unknown profile; list available profile IDs",
+            )
         if not valid(name) or name not in self.profiles:
-            path = self.root / "profiles.json"
             raise located(
                 path,
                 None,
@@ -592,6 +601,15 @@ def section(name: str, body: str) -> str:
     return f"## {name}\n\n{body.rstrip()}\n\n"
 
 
+def check_budget(budget):
+    if type(budget) is not int or not 1 <= budget <= PLAN_LIMIT:
+        raise PackError(
+            f"the budget {quoted(budget)} is out of range. Fix: pass a whole number"
+            f" from 1 to {PLAN_LIMIT}",
+            public=f"Budget must be between 1 and {PLAN_LIMIT}",
+        )
+
+
 @dataclass(frozen=True)
 class Plan:
     selected: tuple[str, ...]
@@ -605,10 +623,12 @@ class Plan:
 def plan(
     pack: Pack, budget: int, tags=(), explicit=(), count: Callable = byte_count
 ) -> Plan:
-    if type(budget) is not int or not 1 <= budget <= PLAN_LIMIT:
-        raise PackError("Budget must be between 1 and 1000000")
-    if not all(valid(tag) for tag in tags):
-        raise PackError("Invalid tag")
+    check_budget(budget)
+    for tag in tags:
+        if not valid(tag):
+            raise PackError(
+                f"invalid tag {quoted(tag)}. Fix: {id_fix(tag)}", public="Invalid tag"
+            )
     tags = set(tags)
     cache: dict[str, str] = {}
     lengths: dict[str, int] = {}

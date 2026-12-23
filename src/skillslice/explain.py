@@ -1,6 +1,6 @@
 """Inspect a profile decision without emitting the underlying prompt text."""
 
-from .core import MAX_FILE, PackError, byte_count, plan
+from .core import MAX_FILE, byte_count, check_budget, plan
 from .native_export import build_native
 
 
@@ -9,8 +9,7 @@ def explain_profile(
 ):
     # Same public bounds as plan; the higher internal limit measures a complete
     # candidate even when the caller's requested budget is insufficient.
-    if type(budget) is not int or not 1 <= budget <= 1_000_000:
-        raise PackError("Budget must be between 1 and 1000000")
+    check_budget(budget)
     roots = pack.resolve_profile(profile)
     full = plan(pack, 1_000_000, explicit=roots, count=count)
     if native:

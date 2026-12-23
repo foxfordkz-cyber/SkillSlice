@@ -7,8 +7,8 @@ from pathlib import Path
 from .core import (
     MAX_FILE,
     PLAN_LIMIT,
-    PackError,
     byte_count,
+    check_budget,
     located,
     plan,
     read_bytes,
@@ -33,8 +33,7 @@ def build_native(pack, profile, budget, count=byte_count):
     ) or f"Load the required {profile} workflow cards together."
     # JSON quoted strings are valid YAML scalars and do not interpolate content.
     header = f"---\nname: {name}\ndescription: {json.dumps(description, ensure_ascii=False)}\n---\n\n"
-    if type(budget) is not int or not 1 <= budget <= PLAN_LIMIT:
-        raise PackError("Budget must be between 1 and 1000000")
+    check_budget(budget)
     # Measure only the delivered document. Token counts are not additive: with
     # some tokenizers the front matter and body together cost fewer tokens than
     # the body alone, so a separate body check would refuse a file that fits.

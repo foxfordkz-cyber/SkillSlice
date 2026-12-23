@@ -19,18 +19,25 @@ DEFAULT = Path(__file__).with_name("pack")
 BACKEND = Path(__file__).with_name("backend_pack")
 
 
-def main(argv=None):
-    parser = argparse.ArgumentParser(prog="skillslice", description=__doc__)
+def add_source(parser, default):
     source = parser.add_mutually_exclusive_group()
     source.add_argument(
-        "--pack", type=Path, help="Directory of your own rules (contains pack.json)"
+        "--pack",
+        type=Path,
+        default=default,
+        help="Directory of your own rules (contains pack.json)",
     )
     source.add_argument(
         "--bundled",
         choices=("backend", "extended"),
-        default="backend",
+        default=default,
         help="Example rules shipped with the tool (default: backend)",
     )
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(prog="skillslice", description=__doc__)
+    add_source(parser, None)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("list", help="List IDs and tags without reading their prompts")
     route = commands.add_parser(
@@ -93,7 +100,13 @@ def main(argv=None):
             "--budget", type=int, required=True, help="Largest size, in UTF-8 bytes"
         )
         sub.add_argument("--tokenizer", type=Path, help="Optional local tokenizer.json")
+    for sub in commands.choices.values():
+        # Also accepted after the command, where most people type it first.
+        # SUPPRESS keeps a value that was given before the command.
+        add_source(sub, argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    if args.pack and args.bundled:
+        parser.error("argument --bundled: not allowed with argument --pack")
     try:
         if args.command == "guide":
             name, output = guide_for(args.client)
@@ -102,7 +115,7 @@ def main(argv=None):
             else:
                 sys.stdout.buffer.write(output.encode("utf-8"))
             return 0
-        root = args.pack or (BACKEND if args.bundled == "backend" else DEFAULT)
+        root = args.pack or (DEFAULT if args.bundled == "extended" else BACKEND)
         pack = Pack.load(root)
         if args.command == "explain":
             count, unit = counter(args.tokenizer)

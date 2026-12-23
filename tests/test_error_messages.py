@@ -338,6 +338,48 @@ class MoreMistakesTests(Workspace):
                     fix,
                 )
 
+    def test_pack_with_no_profiles_yet(self):
+        (self.pack / "profiles.json").unlink()
+        self.assert_error(
+            self.export(),
+            "rules/profiles.json",
+            "this pack has no profiles",
+            '{"api-contract": {"skills": ["api-errors"]}}',
+        )
+
+    def test_arguments_that_belong_to_no_file(self):
+        for argv, problem, fix in (
+            (("plan", "--tag", "Fast API"), "'Fast API'", 'example "fast-api"'),
+            (("plan", "--skill", "api-errors"), "the budget 0", "from 1 to 1000000"),
+            (("export", "--profile", "api-contract"), "the budget 0", "from 1 to"),
+            (("explain", "--profile", "api-contract"), "the budget 0", "from 1 to"),
+        ):
+            with self.subTest(argv):
+                budget = 900 if "--tag" in argv else 0
+                code, out, err = self.cli(*argv, "--budget", budget)
+                self.assertEqual((code, out), (2, ""))
+                before, _, after = err.partition(" Fix: ")
+                self.assertIn(problem, before)
+                self.assertIn(fix, after)
+
+    def test_pack_is_accepted_before_and_after_the_command(self):
+        before = self.export()
+        arguments = ("--profile", "api-contract", "--budget", 2000)
+        self.assertEqual(before[0], 0)
+        self.assertEqual(run("export", "--pack", self.pack, *arguments), before)
+        # Without --pack the bundled rules are used, wherever --bundled is.
+        self.assertNotEqual(run("export", *arguments), before)
+        extended = run("--bundled", "extended", "list")
+        self.assertEqual(run("list", "--bundled", "extended"), extended)
+        self.assertNotEqual(run("list"), extended)
+        for argv in (
+            ("--pack", self.pack, "--bundled", "extended", "list"),
+            ("--pack", self.pack, "list", "--bundled", "extended"),
+        ):
+            with self.assertRaises(SystemExit) as stopped:
+                run(*argv)
+            self.assertEqual(stopped.exception.code, 2)
+
     def test_unknown_tag_and_card(self):
         self.assert_error(
             self.cli("plan", "--tag", "fast-api", "--budget", 900),

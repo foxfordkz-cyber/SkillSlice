@@ -1,4 +1,10 @@
-# Initial context-size measurement
+# Measurements
+
+The newest count is [text loaded for ten tasks of an example
+team](../examples/parcel-team/MEASUREMENT.md), which CI repeats. The sections
+below are older and use the bundled cards.
+
+## Initial context-size measurement
 
 Reference: render all 12 cards shipped in 0.1–0.4 including their headers. Candidate:
 render only the selected cards and their required dependencies. Both outputs

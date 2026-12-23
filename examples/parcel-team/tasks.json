@@ -1,0 +1,12 @@
+[
+  {"task": "Add GET /parcels with a status filter and pages.", "skills": ["api-endpoint", "schema-change"], "needs": ["api-access", "api-errors", "api-pagination", "db-migrations", "testing"]},
+  {"task": "PATCH /parcels/{id}/status answers 500 for an unknown status. Return a proper error.", "skills": ["api-endpoint"], "needs": ["api-errors", "testing"]},
+  {"task": "Add a nullable column delivery_window to parcels.", "skills": ["schema-change"], "needs": ["db-migrations"]},
+  {"task": "Fill delivery_window for the old rows.", "skills": ["schema-change"], "needs": ["db-backfill"]},
+  {"task": "Add weight_grams to the table and return it from GET /parcels/{id}.", "skills": ["schema-change", "api-endpoint"], "needs": ["api-access", "db-migrations", "testing"]},
+  {"task": "The delivery email is sent twice after a worker restart. Fix it.", "skills": ["background-job"], "needs": ["jobs", "testing"]},
+  {"task": "Receive delivery events from a new courier by webhook.", "skills": ["courier-integration"], "needs": ["testing", "webhooks"]},
+  {"task": "Release the new parcel status together with its migration.", "skills": ["release"], "needs": ["release"]},
+  {"task": "Update httpx to the next minor version.", "skills": ["dependency-update"], "needs": ["dependencies", "testing"]},
+  {"task": "Fix a typo in the README.", "skills": [], "needs": []}
+]

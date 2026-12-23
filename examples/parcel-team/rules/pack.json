@@ -1,0 +1,15 @@
+[
+  {"id": "api-errors", "tags": ["api"], "requires": []},
+  {"id": "api-pagination", "tags": ["api"], "requires": ["api-errors"]},
+  {"id": "api-access", "tags": ["api", "security"], "requires": ["api-errors"]},
+  {"id": "db-sessions", "tags": ["database"], "requires": []},
+  {"id": "db-migrations", "tags": ["database"], "requires": []},
+  {"id": "db-backfill", "tags": ["database"], "requires": ["db-migrations"]},
+  {"id": "logging", "tags": ["operations"], "requires": []},
+  {"id": "jobs", "tags": ["worker"], "requires": ["db-sessions", "logging"]},
+  {"id": "outbound-http", "tags": ["integration"], "requires": ["logging"]},
+  {"id": "webhooks", "tags": ["integration", "security"], "requires": ["api-errors", "jobs"]},
+  {"id": "testing", "tags": ["quality"], "requires": []},
+  {"id": "dependencies", "tags": ["quality"], "requires": []},
+  {"id": "release", "tags": ["operations"], "requires": ["db-migrations", "logging"]}
+]

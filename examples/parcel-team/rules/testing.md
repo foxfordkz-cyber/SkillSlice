@@ -1,0 +1,6 @@
+- `pytest -q` runs against a real PostgreSQL from `compose.test.yml`. Do not replace it with SQLite: locks and constraints behave differently.
+- A bug fix starts with a test that fails for the reported reason.
+- Test through the HTTP client or the task function. Replace only what is outside our system: couriers, email, the clock.
+- Build rows with the factories in `tests/factories.py` and set only the fields that the test is about.
+- No `sleep` in tests. Freeze the time or call the task directly.
+- CI must pass without reruns. A flaky test is a bug with an owner.

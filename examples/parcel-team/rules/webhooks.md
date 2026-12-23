@@ -1,0 +1,6 @@
+- Check the signature before parsing: HMAC-SHA256 of the raw body, compared with `hmac.compare_digest`. A wrong signature is 401 and is not queued.
+- Read `await request.body()` for the signature. JSON that was parsed and dumped again has different bytes.
+- Store the courier's event ID under a unique constraint `(courier, event_id)`. A repeated event returns 200 and does nothing.
+- Save the event, queue a task and answer 200 within 2 seconds. The work happens in the task.
+- Events arrive out of order. Apply a status only if its `occurred_at` is later than the stored one.
+- The secret of each courier is in the settings. Two secrets are valid during a rotation.

@@ -1,0 +1,5 @@
+- One `AsyncSession` per request, from the `get_session` dependency. Do not share a session between tasks started with `asyncio.gather`.
+- The service function commits, the route does not. One business action is one transaction.
+- No HTTP call and no queue call inside a transaction: a slow courier would hold our row locks.
+- A status change locks the row first: `select(Parcel).where(...).with_for_update()`. Check the current status after the lock, not before it.
+- Uniqueness belongs in a database constraint. Catch `IntegrityError` and turn it into a 409.

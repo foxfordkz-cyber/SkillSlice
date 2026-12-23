@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "exports": [
+    {"profile": "api-endpoint", "file": "skills/skillslice-api-endpoint/SKILL.md", "budget": 5000},
+    {"profile": "schema-change", "file": "skills/skillslice-schema-change/SKILL.md", "budget": 5000},
+    {"profile": "background-job", "file": "skills/skillslice-background-job/SKILL.md", "budget": 5000},
+    {"profile": "courier-integration", "file": "skills/skillslice-courier-integration/SKILL.md", "budget": 5000},
+    {"profile": "release", "file": "skills/skillslice-release/SKILL.md", "budget": 5000},
+    {"profile": "dependency-update", "file": "skills/skillslice-dependency-update/SKILL.md", "budget": 5000}
+  ]
+}

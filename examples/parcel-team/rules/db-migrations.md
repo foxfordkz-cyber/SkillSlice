@@ -1,0 +1,6 @@
+- One Alembic head on `main`. If `alembic heads` prints two, rebase your migration; do not add a merge revision.
+- Start each migration with `SET lock_timeout = '2s'`. A failed migration is cheaper than a blocked `parcels` table.
+- The old code keeps running during a deploy, so a change takes separate releases: add the column as nullable, write to it, fill old rows, read from it, then drop the old one.
+- Create an index with `postgresql_concurrently=True` inside `op.get_context().autocommit_block()`. If it fails, drop the invalid index before the next attempt.
+- Add a foreign key or a check as `NOT VALID`, and run `VALIDATE CONSTRAINT` in a later migration.
+- Never edit a migration that is already on `main`.

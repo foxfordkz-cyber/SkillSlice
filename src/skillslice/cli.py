@@ -9,7 +9,7 @@ from pathlib import Path
 from .core import Pack, PackError, plan, render
 from .explain import explain_profile
 from .measure import counter
-from .native_export import build_native, skill_status, write_new_skill
+from .native_export import build_native, drift_note, skill_status, write_new_skill
 from .project_guide import GUIDE_FILES, guide_for, write_new_guide
 from .routing import assess
 from .setup_config import CLIENTS, config_for, launch_argv
@@ -19,11 +19,25 @@ DEFAULT = Path(__file__).with_name("pack")
 BACKEND = Path(__file__).with_name("backend_pack")
 
 
+def add_source(parser, default):
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument(
+        "--pack",
+        type=Path,
+        default=default,
+        help="Directory of your own rules (contains pack.json)",
+    )
+    source.add_argument(
+        "--bundled",
+        choices=("backend", "extended"),
+        default=default,
+        help="Example rules shipped with the tool (default: backend)",
+    )
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="skillslice", description=__doc__)
-    source = parser.add_mutually_exclusive_group()
-    source.add_argument("--pack", type=Path)
-    source.add_argument("--bundled", choices=("backend", "extended"), default="backend")
+    add_source(parser, None)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("list", help="List IDs and tags without reading their prompts")
     route = commands.add_parser(
@@ -73,14 +87,26 @@ def main(argv=None):
     guide = commands.add_parser("guide", help="Print a short repo instruction file")
     guide.add_argument("client", choices=tuple(GUIDE_FILES))
     guide.add_argument("--output", type=Path, help="Create a guide only at a new path")
-    for command in ("plan", "render", "compare"):
-        sub = commands.add_parser(command)
-        sub.add_argument("--tag", action="append", default=[])
-        sub.add_argument("--skill", action="append", default=[])
+    for command, summary in (
+        ("plan", "Show which cards a selection needs and their size, without text"),
+        ("render", "Print the text of the selected cards"),
+        ("compare", "Compare a selection with the size of the whole pack"),
+    ):
+        sub = commands.add_parser(command, help=summary)
+        sub.add_argument("--tag", action="append", default=[], help="Add by tag")
+        sub.add_argument("--skill", action="append", default=[], help="Add by card ID")
         sub.add_argument("--profile", help="An all-or-nothing reusable workflow")
-        sub.add_argument("--budget", type=int, required=True)
+        sub.add_argument(
+            "--budget", type=int, required=True, help="Largest size, in UTF-8 bytes"
+        )
         sub.add_argument("--tokenizer", type=Path, help="Optional local tokenizer.json")
+    for sub in commands.choices.values():
+        # Also accepted after the command, where most people type it first.
+        # SUPPRESS keeps a value that was given before the command.
+        add_source(sub, argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    if args.pack and args.bundled:
+        parser.error("argument --bundled: not allowed with argument --pack")
     try:
         if args.command == "guide":
             name, output = guide_for(args.client)
@@ -89,7 +115,7 @@ def main(argv=None):
             else:
                 sys.stdout.buffer.write(output.encode("utf-8"))
             return 0
-        root = args.pack or (BACKEND if args.bundled == "backend" else DEFAULT)
+        root = args.pack or (DEFAULT if args.bundled == "extended" else BACKEND)
         pack = Pack.load(root)
         if args.command == "explain":
             count, unit = counter(args.tokenizer)
@@ -99,8 +125,11 @@ def main(argv=None):
             print(json.dumps(report, indent=2))
             return 0 if report["fits"] else 1
         if args.command == "verify-suite":
-            report = verify_suite(pack, args.inventory)
+            notes: list[str] = []
+            report = verify_suite(pack, args.inventory, notes)
             print(json.dumps(report, indent=2))
+            for note in notes:
+                print(f"skillslice: {note}", file=sys.stderr)
             return 0 if report["ok"] else 1
         if args.command == "verify-native":
             count, unit = counter(args.tokenizer)
@@ -117,6 +146,9 @@ def main(argv=None):
                     }
                 )
             )
+            if not matches:
+                note = drift_note(pack, args.file, output, args.profile, args.budget)
+                print(f"skillslice: {note}", file=sys.stderr)
             return 0 if matches else 1
         if args.command == "export":
             count, _ = counter(args.tokenizer)
@@ -160,7 +192,9 @@ def main(argv=None):
             data = {"skills_checked": len(pack.manifest), "ok": True}
         else:
             if not (args.tag or args.skill or args.profile):
-                raise PackError("Set --tag, --skill or --profile")
+                raise PackError(
+                    "nothing is selected. Fix: add --profile, --skill or --tag"
+                )
             count, unit = counter(args.tokenizer)
             required = (
                 pack.resolve_profile(args.profile) if args.profile is not None else ()
@@ -169,7 +203,8 @@ def main(argv=None):
             if args.command == "render":
                 if not result.selected:
                     raise PackError(
-                        "No skills fit the budget; run plan to see omissions"
+                        f"no card fits the budget {args.budget}. Fix: raise --budget;"
+                        " plan with the same arguments lists what was left out"
                     )
                 # Count, digest and output refer to exactly the same UTF-8 bytes.
                 sys.stdout.buffer.write(result.text.encode("utf-8"))

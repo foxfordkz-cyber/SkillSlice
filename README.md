@@ -1,32 +1,123 @@
 # SkillSlice
 
-**Keep a backend team's engineering rules in one place. Compile the full
-workflow under a budget and fail CI when a checked-in agent skill drifts.**
+A backend team writes its engineering rules once, as short Markdown cards.
+SkillSlice builds one agent skill (`SKILL.md`) for each kind of work: a new
+endpoint, a migration, a background job. CI fails when a committed skill no
+longer matches the rules.
 
-The default pack is a fictional but concrete FastAPI, PostgreSQL, Alembic and
-worker policy. A migration profile does not merely say “test it”: it includes
-the team's Alembic head check, lock policy, expand/backfill/contract sequence,
-and its database invariants. These are example team rules, not universal
-PostgreSQL instructions. Customize the policy in your own pack.
+## Why
 
-## Try the migration workflow
+- **One file with all rules** (`AGENTS.md`, `CLAUDE.md`) is loaded for every
+  task, also for a typo in the README.
+- **Skills written by hand** repeat rules. The logging rules belong to jobs, to
+  webhooks and to releases. Someone changes one copy and forgets the others.
+- **SkillSlice** keeps each rule in one card. A card names the cards it needs,
+  and a skill always contains all of them. If they do not fit the size you
+  allow, the build stops and says so. It never leaves out a rule silently.
 
-Python 3.10+. From the repository root:
+How much text this saves was counted for an example team with 13 cards, six
+skills and ten typical tasks:
+
+> All rules in one file: 8,240 bytes for every task. With skills: 672 to
+> 5,905, median 3,028 (63% less).
+
+This is a count of text, not a proof of better answers. It assumes that the
+agent picks the right skill, and a session that loads all six skills reads
+twice as much as the one file. The [table, method and
+limits](examples/parcel-team/MEASUREMENT.md) are next to the example;
+`python scripts/measure_tasks.py` repeats the count.
+
+You do not need SkillSlice if your rules fit on one page, or if most of your
+sessions touch every kind of work. Similar tools exist, see
+[related projects](docs/RELATED_PROJECTS.md).
+
+## Try it
+
+Python 3.10 or newer. The tool has no dependencies.
 
 ```sh
+git clone https://github.com/foxfordkz-cyber/SkillSlice
+cd SkillSlice
 python -m venv .venv
-. .venv/bin/activate                 # PowerShell: .venv\Scripts\Activate.ps1
+. .venv/bin/activate                 # Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install .
-skillslice plan --profile postgres-migration --budget 2400
-skillslice verify-suite skillslice.verify.json
+cd examples/parcel-team
+skillslice verify-suite skillslice.verify.json --pack rules
 ```
 
-Use the [committed native skill](integrations/backend/skillslice-postgres-migration/SKILL.md)
-with a client that supports Agent Skills. To compile a fresh one, use
+It prints `"ok": true`: the six committed skills are what the rules produce.
+Now add a word to `rules/logging.md` and run the last command again. It exits
+with 1 and names the three skills that contain this rule, each with the command
+that rebuilds it. The [example's README](examples/parcel-team/README.md)
+continues from here.
+
+## Write your own rules
+
+Make a directory `rules` in your project with these three files.
+
+`rules/pack.json` lists the cards. `tags` are free words for searching.
+`requires` names the cards that must come along:
+
+```json
+[
+  {"id": "api-errors", "tags": ["fastapi"], "requires": []},
+  {"id": "tenant-access", "tags": ["fastapi", "security"], "requires": ["api-errors"]}
+]
+```
+
+`rules/profiles.json` lists the kinds of work. Each one becomes a skill. The
+agent reads the description to decide whether it needs the skill, so say when
+to use it:
+
+```json
+{
+  "api-contract": {
+    "skills": ["tenant-access"],
+    "description": "Use when you add or change an HTTP endpoint."
+  }
+}
+```
+
+The text of each card is in a file with its ID, here `rules/api-errors.md` and
+`rules/tenant-access.md`. Then check the rules and build the skill:
+
+```sh
+skillslice audit --pack rules
+mkdir -p .claude/skills/skillslice-api-contract
+skillslice export --pack rules --profile api-contract --budget 5000 --output .claude/skills/skillslice-api-contract/SKILL.md
+```
+
+- Claude Code reads project skills from
+  [`.claude/skills/`](https://code.claude.com/docs/en/skills), Codex from
+  [`.agents/skills/`](https://developers.openai.com/codex/skills). The directory
+  of the skill must be named `skillslice-` plus the profile.
+- `--budget` is the largest size you accept, in UTF-8 bytes. To see the size
+  that a skill needs, run
+  `skillslice explain --native --pack rules --profile api-contract --budget 5000`.
+  `plan` shows a smaller number, because it counts the cards without the header
+  of the file.
+- `export` does not overwrite a file. Delete the old one first.
+- For CI, list your skills in a file like
+  [`skillslice.verify.json`](examples/parcel-team/skillslice.verify.json) and run
+  `skillslice verify-suite`. It returns 0 if all are current, 1 if a skill is
+  stale or missing, and 2 if the input is wrong.
+
+A mistake in these files gives a message with the file, the line and the fix:
+
+```text
+skillslice: rules/pack.json:3: card "tenant-access" requires "api-error", which is not in this file. Fix: did you mean "api-errors"? Otherwise add a card with that ID
+```
+
+## The bundled rules
+
+Without `--pack` the tool uses 15 bundled cards: the policy of an invented team
+with FastAPI, PostgreSQL, Alembic and workers. They are an example, not
+universal PostgreSQL instructions. The migration profile, for example, contains
+the check for one Alembic head, the lock policy, the steps of a compatible
+change and the database invariants. See the
+[committed skill](integrations/backend/skillslice-postgres-migration/SKILL.md)
+or build it with
 `skillslice export --profile postgres-migration --budget 2400`.
-Use `skillslice explain --profile postgres-migration --native --budget 1000`
-to inspect a blocked build without returning any prompt text. Verification
-returns 1 for a stale/missing artifact and 2 for invalid configuration.
 
 ## Review the budget promise in one command
 
@@ -54,29 +145,28 @@ This checks **size, completeness and drift only**. It does not measure
 whether a model answers better with the skill; that is the separate,
 unchanged [pilot](eval/README.md) below.
 
-## Custom packs and optional MCP
+## Suggestions, token budgets and MCP
 
-A custom directory contains a JSON array `pack.json` with entries such as
-`{"id":"api-errors","tags":["fastapi"],"requires":[]}`, and one UTF-8
-`<id>.md` file per card. Optional `profiles.json` maps profile IDs to their
-mandatory card IDs, either in the original array form or an object:
+A profile can also have two groups of words, `signals`. `skillslice suggest`
+names a profile if the question contains a word from both groups:
 
 ```json
 {
   "api-contract": {
-    "skills": ["api-errors"],
-    "description": "Review the team's FastAPI error contract.",
+    "skills": ["tenant-access"],
+    "description": "Use when you add or change an HTTP endpoint.",
     "signals": [["fastapi", "http"], ["errors", "contract"]],
     "context_guard": []
   }
 }
 ```
 
-Use `skillslice --pack /path/to/pack suggest "FastAPI error contract"`.
-Both signal groups must match for a suggestion. A declared context guard adds
-a required signal. Suggestions do not load skills. Export and direct profile
-loading work even without routing signals. A profile's required dependency
-closure must fully fit the budget; the engine never substitutes partial policy.
+```sh
+skillslice suggest "FastAPI error contract" --pack rules
+```
+
+A `context_guard` adds words of which one must be present. Suggestions do not
+load skills. Export and direct profile loading work without signals.
 
 Budgets default to UTF-8 **bytes**, an additive and portable size bound, not
 tokens. For model-token budgets install the optional `tokens` extra and pass a
@@ -93,8 +183,8 @@ and dynamic delivery install `python -m pip install '.[mcp]'`, then run
 Do not send secrets, private client data or personal records through an agent.
 
 The broader 100-card instructional catalog is **optional**, kept for examples
-and historical experiments. Opt in with `--bundled extended` before the
-subcommand. It is not used by default or needed for the backend workflow.
+and historical experiments. Opt in with `--bundled extended`. It is not used
+by default or needed for the backend workflow.
 
 ## Evidence and limits
 
@@ -108,4 +198,5 @@ A [paired local model pilot](eval/README.md) measured policy-phrase recall on
 the full pack in that setup, but only 3 of 15 tasks matched both rubric checks,
 and spot checks found false positives. This is not evidence of better code
 review, lower API bills, or a production deployment.
+
 MIT. AI-assisted implementation; tests and benchmark inputs are provided to review.

@@ -20,3 +20,7 @@ jobs:
       - run: skillslice plan --profile postgres-migration --budget 2400
       - name: Reject stale portable skills
         run: skillslice verify-suite skillslice.verify.json
+      - name: Example team, the committed skills are what the rules produce
+        run: skillslice verify-suite examples/parcel-team/skillslice.verify.json --pack examples/parcel-team/rules
+      - name: Example team, the committed measurement is what the script counts
+        run: python scripts/measure_tasks.py --check

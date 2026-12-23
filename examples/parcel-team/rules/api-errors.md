@@ -1,0 +1,5 @@
+- Every error response is `{"code": "...", "message": "...", "request_id": "..."}`. Clients branch on `code`, so a published code never changes its meaning.
+- Codes live in `app/errors.py`. Raise `AppError(code, status)`; do not build a `JSONResponse` in a route.
+- Our handler for `RequestValidationError` replaces the FastAPI default. It names the wrong field and never repeats the value, because the value can be a phone number.
+- 404 for a missing row, 409 for a state conflict, 422 for invalid input, 503 with `Retry-After` when a dependency is down.
+- Never put `str(exc)` in a response. Log it with the `request_id` instead.

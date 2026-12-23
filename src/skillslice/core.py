@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import secrets
 import stat
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -14,6 +15,7 @@ MAX_PACK = 2048
 MAX_MANIFEST = 524_288
 PATTERN = re.compile(r"[^\W_]+\*?(?: [^\W_]+\*?)*\Z")
 MAX_FILE = 32_768
+PLAN_LIMIT = 1_000_000
 HEADER = "# SkillSlice context\n\n"
 SECRET = re.compile(
     r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----"
@@ -184,6 +186,17 @@ def valid(value):
 
 
 def _read(path, *, max_bytes=MAX_FILE):
+    data = read_bytes(path, max_bytes=max_bytes)
+    if len(data) > max_bytes:
+        raise PackError(f"Pack file exceeds {max_bytes} bytes")
+    try:
+        return data.decode("utf-8", errors="strict")
+    except UnicodeError as exc:
+        raise PackError("Unreadable or non-UTF-8 pack file") from exc
+
+
+def read_bytes(path, *, max_bytes=MAX_FILE):
+    """Read at most max_bytes + 1 bytes of a regular, single-link, non-symlink file."""
     if path.is_symlink():
         raise PackError("Symlink files are not allowed")
     flags = os.O_RDONLY | getattr(os, "O_BINARY", 0)
@@ -194,12 +207,51 @@ def _read(path, *, max_bytes=MAX_FILE):
             info = os.fstat(handle.fileno())
             if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
                 raise PackError("Only regular, single-link pack files are allowed")
-            data = handle.read(max_bytes + 1)
-        if len(data) > max_bytes:
-            raise PackError(f"Pack file exceeds {max_bytes} bytes")
-        return data.decode("utf-8", errors="strict")
-    except (UnicodeError, OSError) as exc:
+            return handle.read(max_bytes + 1)
+    except OSError as exc:
         raise PackError("Unreadable or non-UTF-8 pack file") from exc
+
+
+def write_new_file(path: Path, data: bytes):
+    """Publish all of data at a new path, or leave nothing there.
+
+    Bytes go to a hidden sibling first; a hard link then publishes the
+    complete file and fails if the path already exists. Raises
+    FileExistsError or OSError; any temporary file is removed.
+    """
+    if path.is_symlink() or path.exists():
+        raise FileExistsError(str(path))
+    temp = path.with_name(f".{path.name}.{secrets.token_hex(8)}.tmp")
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+    fd = os.open(temp, flags, 0o666)
+    try:
+        with os.fdopen(fd, "wb") as handle:
+            handle.write(data)
+            handle.flush()
+            os.fsync(handle.fileno())
+        try:
+            os.link(temp, path)
+        except FileExistsError:
+            raise
+        except OSError:
+            # Filesystems without hard links: exclusive create, removed on failure.
+            _write_exclusive(path, data)
+    finally:
+        try:
+            os.unlink(temp)
+        except FileNotFoundError:
+            pass
+
+
+def _write_exclusive(path: Path, data: bytes):
+    with path.open("xb") as handle:
+        try:
+            handle.write(data)
+            handle.flush()
+        except BaseException:
+            handle.close()
+            path.unlink()
+            raise
 
 
 def byte_count(text: str) -> int:
@@ -229,7 +281,7 @@ class Plan:
 def plan(
     pack: Pack, budget: int, tags=(), explicit=(), count: Callable = byte_count
 ) -> Plan:
-    if type(budget) is not int or not 1 <= budget <= 1_000_000:
+    if type(budget) is not int or not 1 <= budget <= PLAN_LIMIT:
         raise PackError("Budget must be between 1 and 1000000")
     if not all(valid(tag) for tag in tags):
         raise PackError("Invalid tag")

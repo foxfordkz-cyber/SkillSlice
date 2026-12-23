@@ -9,7 +9,7 @@ from pathlib import Path
 from .core import Pack, PackError, plan, render
 from .explain import explain_profile
 from .measure import counter
-from .native_export import build_native, is_current_skill, write_new_skill
+from .native_export import build_native, skill_status, write_new_skill
 from .project_guide import GUIDE_FILES, guide_for, write_new_guide
 from .routing import assess
 from .setup_config import CLIENTS, config_for, launch_argv
@@ -105,13 +105,14 @@ def main(argv=None):
         if args.command == "verify-native":
             count, unit = counter(args.tokenizer)
             name, output = build_native(pack, args.profile, args.budget, count)
-            matches = is_current_skill(args.file, name, output)
+            status = skill_status(args.file, name, output)
+            matches = status == "current"
             print(
                 json.dumps(
                     {
                         "profile": args.profile,
                         "ok": matches,
-                        "status": "current" if matches else "stale",
+                        "status": status,
                         "budget_unit": unit,
                     }
                 )

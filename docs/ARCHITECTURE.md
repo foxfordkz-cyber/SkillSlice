@@ -45,8 +45,8 @@ certified healthcare tool, or proven provider-billing reduction.
 The GitHub Actions job invokes one command, verify-suite with
 skillslice.verify.json, instead of maintaining one command per profile.
 The inventory bounds export count, accepts only explicit project-relative
-paths, rejects traversal and symlink components, and records one size budget
-per export. Verification detects absent files and compares bytes beside the
+paths, rejects traversal, symlinks and Windows junctions, and records one size
+budget per export. Verification detects absent files and compares bytes beside the
 profile's declared dependencies. A stale file can report missing section IDs
 without printing content. A matching heading is not proof the card is present
 or correct; if the bytes differ, the export fails either way. Configuration
@@ -60,9 +60,12 @@ profile, a dependency cycle or unknown card, a missing card file, an
 inventory budget below the exact native size, a traversal path, or an
 export path that is a symlink, hard link or directory is a configuration or
 safety refusal (2) with no partial report. `export --output` writes to a
-hidden temporary sibling and publishes it with a hard link, so a failed or
-interrupted write leaves no truncated SKILL.md (on filesystems without hard
-links it falls back to an exclusive create that is removed on error).
+hidden temporary file and publishes it with a hard link, so a failed or
+interrupted write leaves no truncated SKILL.md. On Linux the temporary file has
+no name, on Windows the system deletes it with the process, so a killed export
+leaves nothing. macOS has neither: there a killed export can leave a hidden
+`.SKILL.md.*.tmp`. On filesystems without hard links the file is created
+directly and removed on error; a kill at that moment can leave a partial file.
 
 `python scripts/reviewer_check.py` exercises this contract from a clean
 wheel outside the checkout; `tests/test_budget_contract.py` compares every

@@ -6,10 +6,17 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
-from .core import Pack, PackError, plan, render
+from . import __version__
+from .core import PLAN_LIMIT, Pack, PackError, plan, render
 from .explain import explain_profile
 from .measure import counter
-from .native_export import build_native, drift_note, skill_status, write_new_skill
+from .native_export import (
+    build_native,
+    drift_note,
+    link_notes,
+    skill_status,
+    write_new_skill,
+)
 from .project_guide import GUIDE_FILES, guide_for, write_new_guide
 from .routing import assess
 from .setup_config import CLIENTS, config_for, launch_argv
@@ -37,6 +44,9 @@ def add_source(parser, default):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="skillslice", description=__doc__)
+    parser.add_argument(
+        "--version", action="version", version=f"skillslice {__version__}"
+    )
     add_source(parser, None)
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("list", help="List IDs and tags without reading their prompts")
@@ -45,7 +55,10 @@ def main(argv=None):
     )
     route.add_argument("query")
     commands.add_parser("profiles", help="List profiles with required skill IDs")
-    commands.add_parser("audit", help="Check all pack files and dependency links")
+    commands.add_parser(
+        "audit",
+        help="Check all cards, their dependencies and that each profile can be exported",
+    )
     serve = commands.add_parser("serve", help="Run a local MCP server over stdio")
     serve.add_argument("--tokenizer", type=Path, help="Optional local tokenizer.json")
     setup = commands.add_parser(
@@ -188,8 +201,15 @@ def main(argv=None):
             data = pack.profiles
         elif args.command == "audit":
             for name in pack.manifest:
-                pack.body(name)
-            data = {"skills_checked": len(pack.manifest), "ok": True}
+                for note in link_notes(pack, name, pack.body(name)):
+                    print(f"skillslice: {note}", file=sys.stderr)
+            for name in pack.profiles:
+                build_native(pack, name, PLAN_LIMIT)
+            data = {
+                "skills_checked": len(pack.manifest),
+                "profiles_checked": len(pack.profiles),
+                "ok": True,
+            }
         else:
             if not (args.tag or args.skill or args.profile):
                 raise PackError(

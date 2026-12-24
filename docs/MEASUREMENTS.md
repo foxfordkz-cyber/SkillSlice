@@ -1,8 +1,9 @@
 # Measurements
 
 The newest count is [text loaded for ten tasks of an example
-team](../examples/parcel-team/MEASUREMENT.md), which CI repeats. The sections
-below are older and use the bundled cards.
+team](../examples/parcel-team/MEASUREMENT.md), which CI repeats, and the count
+on [15 public skills](PUBLIC_SKILLS.md). The sections below are older and use
+the bundled cards.
 
 ## Initial context-size measurement
 

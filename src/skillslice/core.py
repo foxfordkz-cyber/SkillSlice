@@ -27,7 +27,12 @@ PATTERN = re.compile(r"[^\W_]+\*?(?: [^\W_]+\*?)*\Z")
 MAX_FILE = 32_768
 PLAN_LIMIT = 1_000_000
 HEADER = "# SkillSlice context\n\n"
-CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f]")
+MAX_DESCRIPTION = 1024  # agentskills.io/specification
+# A lone carriage return hides the text before it in a terminal.
+CONTROL = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufeff]|\r(?!\n)")
+FRONT_MATTER = re.compile(
+    r"---[ \t]*\r?\n[A-Za-z][\w-]*:[^\n]*\n(?:[^\n]*\n)*?---[ \t]*(?:\r?\n|\Z)"
+)
 SECRET = re.compile(
     r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----"
     r"|\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"
@@ -386,6 +391,24 @@ class Pack:
                 public="Unreadable or non-UTF-8 pack file",
             )
         content = _read(path)
+        if content.startswith("\ufeff"):
+            raise located(
+                path,
+                1,
+                "the file starts with a byte order mark",
+                "save it as UTF-8 without BOM",
+                public=f"Control characters in skill: {name}",
+            )
+        found = FRONT_MATTER.match(content)
+        if found:
+            last = found.group().rstrip().count("\n") + 1
+            raise located(
+                path,
+                1,
+                "the card has front matter of its own, but the skill already gets one",
+                f"delete lines 1-{last} and put the description into profiles.json",
+                public=f"Front matter in skill: {name}",
+            )
         if not content.strip():
             raise located(
                 path,
@@ -440,9 +463,11 @@ def _check_ids(source, keys, value, limit):
 def _metadata(source, name, entry):
     description = entry.get("description", "")
     keys = (name, "description")
-    if not isinstance(description, str) or len(description) > 180:
+    if not isinstance(description, str) or len(description) > MAX_DESCRIPTION:
         raise source.error(
-            keys, "expected a description of at most 180 characters", "shorten it"
+            keys,
+            f"expected a description of at most {MAX_DESCRIPTION} characters",
+            "shorten it",
         )
     if not all(ch.isprintable() for ch in description):
         raise source.error(
@@ -545,35 +570,79 @@ def read_bytes(path, *, max_bytes=MAX_FILE):
         ) from exc
 
 
+def is_link(path: Path) -> bool:
+    """Also true for a Windows junction, which is_symlink() does not report."""
+    try:
+        info = os.lstat(path)
+    except OSError:
+        return False
+    junction = getattr(stat, "IO_REPARSE_TAG_MOUNT_POINT", None)
+    return stat.S_ISLNK(info.st_mode) or (
+        getattr(info, "st_reparse_tag", None) == junction is not None
+    )
+
+
+def _open_hidden(path: Path):
+    """Open a file next to path that disappears if this process is killed.
+
+    Returns its descriptor and its path. The path is None on Linux, where the
+    file has no name until it is published. macOS has no such file, so only
+    there a killed process can leave the hidden file.
+    """
+    if hasattr(os, "O_TMPFILE"):
+        try:
+            return os.open(path.parent, os.O_WRONLY | os.O_TMPFILE, 0o666), None
+        except OSError:
+            pass  # Not every filesystem can do this.
+    temp = path.with_name(f".{path.name}.{secrets.token_hex(8)}.tmp")
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL
+    # O_TEMPORARY: Windows deletes this name when the descriptor is closed.
+    flags |= getattr(os, "O_BINARY", 0) | getattr(os, "O_TEMPORARY", 0)
+    return os.open(temp, flags, 0o666), temp
+
+
+def _publish(fd: int, temp: Path | None, path: Path):
+    if temp is not None:
+        os.link(temp, path)
+        return
+    # With src_dir_fd Python follows the link in /proc to the unnamed file.
+    folder = os.open("/proc/self/fd", os.O_RDONLY)
+    try:
+        os.link(str(fd), path, src_dir_fd=folder)
+    finally:
+        os.close(folder)
+
+
 def write_new_file(path: Path, data: bytes):
     """Publish all of data at a new path, or leave nothing there.
 
-    Bytes go to a hidden sibling first; a hard link then publishes the
-    complete file and fails if the path already exists. Raises
-    FileExistsError or OSError; any temporary file is removed.
+    Bytes go to a hidden file first; a hard link then publishes the complete
+    file and fails if the path already exists. Raises FileExistsError or
+    OSError; any temporary file is removed.
     """
     if path.is_symlink() or path.exists():
         raise FileExistsError(str(path))
-    temp = path.with_name(f".{path.name}.{secrets.token_hex(8)}.tmp")
-    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
-    fd = os.open(temp, flags, 0o666)
+    fd, temp = _open_hidden(path)
     try:
         with os.fdopen(fd, "wb") as handle:
             handle.write(data)
             handle.flush()
             os.fsync(handle.fileno())
-        try:
-            os.link(temp, path)
-        except FileExistsError:
-            raise
-        except OSError:
-            # Filesystems without hard links: exclusive create, removed on failure.
-            _write_exclusive(path, data)
+            try:
+                _publish(handle.fileno(), temp, path)
+                return
+            except FileExistsError:
+                raise
+            except OSError:
+                pass
+        # Filesystems without hard links: exclusive create, removed on failure.
+        _write_exclusive(path, data)
     finally:
-        try:
-            os.unlink(temp)
-        except FileNotFoundError:
-            pass
+        if temp is not None:
+            try:
+                os.unlink(temp)
+            except FileNotFoundError:
+                pass
 
 
 def _write_exclusive(path: Path, data: bytes):

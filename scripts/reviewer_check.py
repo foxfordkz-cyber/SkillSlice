@@ -353,7 +353,8 @@ def main():
     args = parser.parse_args()
     started = time.monotonic()
     before = {name: digest(ROOT / name) for name in tracked_files()}
-    temp = Path(tempfile.mkdtemp(prefix="skillslice-review-"))
+    # On macOS the temporary directory is reached through a symlink.
+    temp = Path(tempfile.mkdtemp(prefix="skillslice-review-")).resolve()
     try:
         wheel = build(temp, args.wheel)
         print(f"wheel: {wheel.name}")

@@ -33,3 +33,5 @@ Fixed:
 - An export that is killed leaves no temporary file on Linux and Windows.
 - The `mkdir` command in an error message works if several directories are missing.
 - Errors in the input files name the file, the line and the fix.
+- `scripts/reviewer_check.py` works on macOS. It compared a path through a symlink
+  with the real one and failed.

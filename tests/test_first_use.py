@@ -157,24 +157,19 @@ class AttackTests(Workspace):
     @unittest.skipIf(sys.platform == "darwin", "macOS has no file without a name")
     def test_a_killed_export_leaves_nothing(self):
         self.skill.unlink()
+        # Signal 9 cannot be caught. On Windows os.kill() ends the process at once.
         script = (
-            "import os, sys, time\n"
+            "import os, sys\n"
             "from skillslice.cli import main\n"
-            "def stop(fd):\n"
-            "    print('written', flush=True)\n"
-            "    time.sleep(60)\n"
-            "os.fsync = stop\n"
+            "os.fsync = lambda fd: os.kill(os.getpid(), 9)\n"
             "main(sys.argv[1:])\n"
         )
         arguments = ["--pack", self.pack, "export", "--profile", "api-contract"]
         arguments += ["--budget", "2000", "--output", self.skill]
-        with subprocess.Popen(
-            [sys.executable, "-c", script, *map(str, arguments)],
-            stdout=subprocess.PIPE,
-            text=True,
-        ) as process:
-            self.assertEqual(process.stdout.readline(), "written\n")
-            process.kill()
+        killed = subprocess.run(
+            [sys.executable, "-c", script, *map(str, arguments)], check=False
+        )
+        self.assertIn(killed.returncode, (9, -9))
         self.assertEqual(os.listdir(self.skill.parent), [])
         self.assertEqual(self.export("--output", self.skill), (0, "", ""))
         self.assertEqual(os.listdir(self.skill.parent), ["SKILL.md"])

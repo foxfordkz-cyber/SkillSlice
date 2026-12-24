@@ -2,6 +2,28 @@
 
 Versions before 0.15.0 have no entries here; see the commits.
 
+## Not released yet
+
+Input that was accepted before and is refused now:
+
+- A credential in a setting with a prefix, for example `DB_PASSWORD = "..."` or
+  `STRIPE_API_KEY = "..."`. Only the bare names `password`, `api_key` and
+  `access_token` were found.
+
+Fixed:
+
+- The bundled rules work when `uv` installed the tool. It makes hard links from its
+  cache, and every command without `--pack` refused such files.
+- A JSON file with a name defined twice and a syntax error below it gives a message
+  and exit code 2. Before, it ended in a traceback and exit code 1.
+- `verify-suite` reported every card in `missing_sections` for a skill that Git had
+  checked out with Windows line ends, although no card was missing.
+- The example calls in the client guide work with the default rules. They named
+  cards and a profile of the optional catalog.
+- The MCP server reads `pack.json` and `profiles.json` again for every call. Before,
+  it kept the ones from its start: a card that a changed rule now requires was
+  missing, and a digest was still confirmed as unchanged.
+
 ## 0.15.0
 
 Input that was accepted before and is refused now:

@@ -37,7 +37,8 @@ SECRET = re.compile(
     r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----"
     r"|\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"
     r"|sk-(?:proj-)?[A-Za-z0-9_-]{20,}|(?:AKIA|ASIA)[A-Z0-9]{16})\b"
-    r"|\b(?:password|api[_-]key|access[_-]token)\s*[:=]\s*[\x22\x27][^\x22\x27\s]{8,}[\x22\x27]",
+    # Not \b: "_" counts as a letter there, so DB_PASSWORD would not match.
+    r"|(?<![a-z0-9])(?:password|api[_-]key|access[_-]token)\s*[:=]\s*[\x22\x27][^\x22\x27\s]{8,}[\x22\x27]",
     re.IGNORECASE,
 )
 
@@ -87,6 +88,8 @@ class JsonFile:
             raise located(path, None, "file not found", missing, public=public)
         self.text = _read(path, max_bytes=max_bytes)
         try:
+            # A syntax error comes first: repeated_key() needs text that parses.
+            json.loads(self.text)
             self.data = json.loads(self.text, object_pairs_hook=_unique)
         except _RepeatedKey:
             key, line, first = repeated_key(self.text) or ("?", None, "?")
@@ -535,6 +538,11 @@ def _read(path, *, max_bytes=MAX_FILE):
 UNREADABLE = "Unreadable or non-UTF-8 pack file"
 
 
+# uv installs by hard links from its cache, so the bundled cards can have several
+# links. They are as trusted as the code beside them.
+INSTALLED = Path(__file__).resolve().parent
+
+
 def read_bytes(path, *, max_bytes=MAX_FILE):
     """Read at most max_bytes + 1 bytes of a regular, single-link, non-symlink file."""
     if path.is_symlink():
@@ -551,7 +559,8 @@ def read_bytes(path, *, max_bytes=MAX_FILE):
         fd = os.open(path, flags)
         with os.fdopen(fd, "rb") as handle:
             info = os.fstat(handle.fileno())
-            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            linked = info.st_nlink != 1 and INSTALLED not in path.parents
+            if not stat.S_ISREG(info.st_mode) or linked:
                 raise located(
                     path,
                     None,

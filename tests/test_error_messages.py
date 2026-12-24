@@ -269,6 +269,24 @@ class MoreMistakesTests(Workspace):
             "rename or delete",
         )
 
+    def test_a_name_defined_twice_above_a_syntax_error(self):
+        # A half-finished merge has both. A traceback exits with 1, which CI
+        # reads as a stale skill.
+        twice = PROFILES.replace('"signals"', '"skills": [], "signals"')
+        for old, new in (
+            ('  "tenancy"', '<<<<<<< HEAD\n  "tenancy"'),
+            ('  "tenancy": ["tenant-access"]\n}\n', '  "tenancy": '),
+        ):
+            with self.subTest(new):
+                self.assertEqual(twice.count(old), 1)
+                self.write("profiles.json", twice.replace(old, new))
+                self.assert_error(
+                    self.cli("verify-suite", self.inventory),
+                    "rules/profiles.json:7",
+                    "invalid JSON",
+                    "correct the JSON there",
+                )
+
     def test_json_saved_with_a_byte_order_mark_or_empty(self):
         self.write("pack.json", b"\xef\xbb\xbf" + PACK.encode())
         self.assert_error(
@@ -291,6 +309,23 @@ class MoreMistakesTests(Workspace):
             result, "rules/api-errors.md:3", "Possible credential", "remove it"
         )
         self.assertNotIn(token, result[2])
+
+    def test_a_credential_in_a_prefixed_setting(self):
+        for name in ("password", "DB_PASSWORD", "STRIPE_API_KEY", "app.access_token"):
+            with self.subTest(name):
+                self.write("api-errors.md", f'Settings:\n\n{name} = "abcdefgh12345"\n')
+                self.assert_error(
+                    self.cli("audit"),
+                    "rules/api-errors.md:3",
+                    "Possible credential",
+                    "remove it",
+                )
+        # A name without a value and a value from the environment are fine.
+        self.write(
+            "api-errors.md",
+            'Read `DB_PASSWORD`.\n\nDB_PASSWORD = os.environ["DB_PASSWORD"]\n',
+        )
+        self.assertEqual(self.cli("audit")[0], 0)
 
     def test_signals_that_are_not_two_groups(self):
         self.change("profiles.json", '[["fastapi", "http"], ', "[")
@@ -476,6 +511,9 @@ class DriftNoteTests(Workspace):
     def test_line_endings_are_named_as_the_only_difference(self):
         self.skill.write_bytes(self.skill.read_bytes().replace(b"\n", b"\r\n"))
         self.assertIn('Fix: add "*.md text eol=lf" to .gitattributes', self.notes())
+        # Every card is there, so the report must not call one missing.
+        report = json.loads(self.cli("verify-suite", self.inventory)[1])
+        self.assertEqual(report["exports"][0]["missing_sections"], [])
 
 
 @unittest.skipUnless(handle, "install .[mcp] to check the text an agent receives")

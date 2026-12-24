@@ -8,7 +8,7 @@ from .locate import closest
 from .native_export import build_native, drift_note, read_export
 
 PATH_COMPONENT = re.compile(r"[A-Za-z0-9_.-]{1,64}")
-HEADING = re.compile(r"^## ([a-z0-9][a-z0-9-]{0,47})[ \t]*$", re.MULTILINE)
+HEADING = re.compile(r"^## ([a-z0-9][a-z0-9-]{0,47})[ \t\r]*$", re.MULTILINE)
 EXAMPLE = (
     '{"version": 1, "exports": [{"profile": "api-contract",'
     ' "file": "skillslice-api-contract/SKILL.md", "budget": 2800}]}'

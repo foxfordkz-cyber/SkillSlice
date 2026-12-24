@@ -55,11 +55,12 @@ process need a different transport, not included in this build.
 
 ### First call
 
-Ask the agent: “Use SkillSlice to load the API and testing checklists with
-a budget of 1100 bytes. Show the returned skill headings.” The call is
-`load_context` with `{"tags":["api","quality"],"budget":1100}`. With the default
-pack it returns the API, testing, and CI cards. For auto-discovery use the
-optional [companion skill](skillslice/SKILL.md) with the host's skill setup.
+Ask the agent: “Use SkillSlice to load the profile api-contract with a budget
+of 2400 bytes. Show the returned skill headings.” The call is `load_context`
+with `{"profile":"api-contract","budget":2400}`. With the default pack it
+returns the cards `api-errors`, `tenant-access`, `idempotency` and `smoke-test`.
+For auto-discovery use the optional [companion skill](skillslice/SKILL.md) with
+the host's skill setup.
 
 Owners may configure a different local pack through the launch args:
 `["-m","skillslice.cli","--pack","/path/to/pack","serve"]`.
@@ -93,9 +94,9 @@ to, repair, or test any vendor model or client configuration.
 ### Optional advisory suggestions
 
 When you do not already know the profile, call the same MCP tool:
-`load_context({"query":"Tenant logs should be redacted"})`. It returns a brief
+`load_context({"query":"Review an Alembic migration"})`. It returns a brief
 suggestion or an explicit no-match, **never** the skill body. Send
-`{"profile":"tenant-log-review","budget":1800}` only after checking that the
+`{"profile":"postgres-migration","budget":2400}` only after checking that the
 suggestion fits the task, or call the equivalent CLI command shown in the README.
 Do not send identifiable patient records, client facts, secrets, or privileged
 case details in queries. Use an explicit profile when the intention is already known.

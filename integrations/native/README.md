@@ -18,6 +18,8 @@ and fails without emitting a partial file on a budget error. The output path
 is optional and the builder never overwrites an existing SKILL.md. The folder
 must already exist and match the generated skill name.
 
-Before committing an export, run skillslice verify-native with the matching
-profile, budget and SKILL.md path. Verification is read-only; regenerate to a
-new file and review the difference before replacing a stale export.
+These three profiles are in the optional catalog, so every command for them
+needs `--bundled extended`. Before committing an export, run skillslice
+verify-native with the matching profile, budget and SKILL.md path.
+Verification is read-only; regenerate to a new file and review the
+difference before replacing a stale export.

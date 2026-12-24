@@ -55,7 +55,7 @@ On Windows activate with `.venv\Scripts\Activate.ps1` in PowerShell or
 `.venv\Scripts\activate.bat` in cmd. If PowerShell answers that running scripts
 is disabled, use cmd.
 
-It prints `"ok": true`: the six committed skills are what the rules produce.
+The last command prints `"ok": true`: the six committed skills are what the rules produce.
 Now add a word to `rules/logging.md` and run the last command again. It exits
 with 1 and names the three skills that contain this rule, each with the command
 that rebuilds it. The [example's README](examples/parcel-team/README.md)
@@ -126,9 +126,9 @@ skillslice: rules/pack.json:3: card "tenant-access" requires "api-error", which 
 
 ### If you already have skills
 
-Copy the text of each `SKILL.md` into a card. Leave out the lines between the
-two `---`: the description belongs in `profiles.json`, and SkillSlice writes a
-new header. Only the text of a card is copied. Scripts and other files next to
+Copy the text of each `SKILL.md` into a card. Leave out its header, both `---`
+lines and all between them: the description belongs in `profiles.json`, and
+SkillSlice writes a new header. Only the text of a card is copied. Scripts and other files next to
 the old `SKILL.md` do not come along, and `audit` names each link that will not
 work. Two skills that need the same text can then require one card.
 

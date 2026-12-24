@@ -310,6 +310,23 @@ class MoreMistakesTests(Workspace):
         )
         self.assertNotIn(token, result[2])
 
+    def test_a_credential_in_a_prefixed_setting(self):
+        for name in ("password", "DB_PASSWORD", "STRIPE_API_KEY", "app.access_token"):
+            with self.subTest(name):
+                self.write("api-errors.md", f'Settings:\n\n{name} = "abcdefgh12345"\n')
+                self.assert_error(
+                    self.cli("audit"),
+                    "rules/api-errors.md:3",
+                    "Possible credential",
+                    "remove it",
+                )
+        # A name without a value and a value from the environment are fine.
+        self.write(
+            "api-errors.md",
+            'Read `DB_PASSWORD`.\n\nDB_PASSWORD = os.environ["DB_PASSWORD"]\n',
+        )
+        self.assertEqual(self.cli("audit")[0], 0)
+
     def test_signals_that_are_not_two_groups(self):
         self.change("profiles.json", '[["fastapi", "http"], ', "[")
         self.assert_error(

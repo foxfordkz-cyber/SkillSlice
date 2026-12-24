@@ -37,7 +37,8 @@ SECRET = re.compile(
     r"-----BEGIN (?:[A-Z ]+ )?PRIVATE KEY-----"
     r"|\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"
     r"|sk-(?:proj-)?[A-Za-z0-9_-]{20,}|(?:AKIA|ASIA)[A-Z0-9]{16})\b"
-    r"|\b(?:password|api[_-]key|access[_-]token)\s*[:=]\s*[\x22\x27][^\x22\x27\s]{8,}[\x22\x27]",
+    # Not \b: "_" counts as a letter there, so DB_PASSWORD would not match.
+    r"|(?<![a-z0-9])(?:password|api[_-]key|access[_-]token)\s*[:=]\s*[\x22\x27][^\x22\x27\s]{8,}[\x22\x27]",
     re.IGNORECASE,
 )
 

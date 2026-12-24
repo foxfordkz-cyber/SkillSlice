@@ -4,6 +4,12 @@ Versions before 0.15.0 have no entries here; see the commits.
 
 ## Not released yet
 
+Input that was accepted before and is refused now:
+
+- A credential in a setting with a prefix, for example `DB_PASSWORD = "..."` or
+  `STRIPE_API_KEY = "..."`. Only the bare names `password`, `api_key` and
+  `access_token` were found.
+
 Fixed:
 
 - The bundled rules work when `uv` installed the tool. It makes hard links from its

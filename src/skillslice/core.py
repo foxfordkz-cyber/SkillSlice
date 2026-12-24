@@ -87,6 +87,8 @@ class JsonFile:
             raise located(path, None, "file not found", missing, public=public)
         self.text = _read(path, max_bytes=max_bytes)
         try:
+            # A syntax error comes first: repeated_key() needs text that parses.
+            json.loads(self.text)
             self.data = json.loads(self.text, object_pairs_hook=_unique)
         except _RepeatedKey:
             key, line, first = repeated_key(self.text) or ("?", None, "?")

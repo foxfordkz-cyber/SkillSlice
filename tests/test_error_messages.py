@@ -269,6 +269,24 @@ class MoreMistakesTests(Workspace):
             "rename or delete",
         )
 
+    def test_a_name_defined_twice_above_a_syntax_error(self):
+        # A half-finished merge has both. A traceback exits with 1, which CI
+        # reads as a stale skill.
+        twice = PROFILES.replace('"signals"', '"skills": [], "signals"')
+        for old, new in (
+            ('  "tenancy"', '<<<<<<< HEAD\n  "tenancy"'),
+            ('  "tenancy": ["tenant-access"]\n}\n', '  "tenancy": '),
+        ):
+            with self.subTest(new):
+                self.assertEqual(twice.count(old), 1)
+                self.write("profiles.json", twice.replace(old, new))
+                self.assert_error(
+                    self.cli("verify-suite", self.inventory),
+                    "rules/profiles.json:7",
+                    "invalid JSON",
+                    "correct the JSON there",
+                )
+
     def test_json_saved_with_a_byte_order_mark_or_empty(self):
         self.write("pack.json", b"\xef\xbb\xbf" + PACK.encode())
         self.assert_error(

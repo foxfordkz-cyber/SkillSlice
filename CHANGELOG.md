@@ -8,6 +8,8 @@ Fixed:
 
 - The bundled rules work when `uv` installed the tool. It makes hard links from its
   cache, and every command without `--pack` refused such files.
+- A JSON file with a name defined twice and a syntax error below it gives a message
+  and exit code 2. Before, it ended in a traceback and exit code 1.
 
 ## 0.15.0
 

@@ -1,6 +1,7 @@
 """Build a standalone portable SKILL.md from an approved profile."""
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -15,6 +16,9 @@ from .core import (
     write_new_file,
 )
 from .locate import shown
+
+# mkdir on Windows creates the parents itself and takes "-p" for a name.
+MKDIR = "mkdir" if os.name == "nt" else "mkdir -p"
 
 
 def build_native(pack, profile, budget, count=byte_count):
@@ -59,6 +63,27 @@ def build_native(pack, profile, budget, count=byte_count):
     return name, output
 
 
+RELATIVE_LINK = re.compile(
+    r"\]\(<?(?![a-z][a-z0-9+.-]*:|[#/])([^\s()<>]+)", re.IGNORECASE
+)
+
+
+def link_notes(pack, name: str, body: str):
+    """Name every link that works beside the card but not beside SKILL.md."""
+    fenced = False
+    for number, line in enumerate(body.split("\n"), 1):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+        elif not fenced:
+            for target in RELATIVE_LINK.findall(line):
+                yield (
+                    f'{shown(pack.root / name)}.md:{number}: the link "{target}"'
+                    " will not work in the skill, because export copies only the text"
+                    " of the card. Fix: put the text into the card, or name the file"
+                    " by its path from the root of the project, without a link"
+                )
+
+
 def write_new_skill(path: Path, name: str, output: str):
     if path.name != "SKILL.md" or path.parent.name != name:
         raise located(
@@ -73,7 +98,7 @@ def write_new_skill(path: Path, name: str, output: str):
             path.parent,
             None,
             "this directory does not exist",
-            f'create it first: mkdir "{path.parent}"',
+            f'create it first: {MKDIR} "{path.parent}"',
             public="Cannot create SKILL.md in the requested directory",
         )
     try:

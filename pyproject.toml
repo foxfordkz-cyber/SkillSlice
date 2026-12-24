@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "skillslice"
-version = "0.14.0"
+dynamic = ["version"]
 description = "Budgeted local context packs for software work"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -19,6 +19,9 @@ benchmark = ["mcp==1.29.0", "tiktoken==0.14.0"]
 
 [project.scripts]
 skillslice = "skillslice.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "skillslice.__version__"}
 
 [tool.setuptools.package-data]
 skillslice = ["pack/*.json", "pack/*.md", "backend_pack/*.json", "backend_pack/*.md"]

@@ -3,7 +3,7 @@
 import re
 from pathlib import Path
 
-from .core import MAX_FILE, JsonFile, byte_count, quoted, valid
+from .core import MAX_FILE, JsonFile, byte_count, is_link, quoted, valid
 from .locate import closest
 from .native_export import build_native, drift_note, read_export
 
@@ -29,8 +29,11 @@ def entry_path(root: Path, value: str, fail) -> Path:
     target = root
     for part in parts:
         target = target / part
-        if target.is_symlink():
-            raise fail(f'"{part}" in this path is a symlink', "use a regular directory")
+        if is_link(target):
+            raise fail(
+                f'"{part}" in this path is a symlink or a junction',
+                "use a regular directory",
+            )
     return target
 
 

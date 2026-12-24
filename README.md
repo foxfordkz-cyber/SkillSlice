@@ -27,6 +27,12 @@ twice as much as the one file. The [table, method and
 limits](examples/parcel-team/MEASUREMENT.md) are next to the example;
 `python scripts/measure_tasks.py` repeats the count.
 
+The saving comes from the split into skills, not from this tool. On [15 public
+skills](docs/PUBLIC_SKILLS.md) one skill is 92% less text than one file with
+all of them, and the published files, written by hand, save the same 92%. What
+SkillSlice adds is that a skill contains every card it requires, and that CI
+sees when it is out of date.
+
 You do not need SkillSlice if your rules fit on one page, or if most of your
 sessions touch every kind of work. Similar tools exist, see
 [related projects](docs/RELATED_PROJECTS.md).
@@ -39,13 +45,17 @@ Python 3.10 or newer. The tool has no dependencies.
 git clone https://github.com/foxfordkz-cyber/SkillSlice
 cd SkillSlice
 python -m venv .venv
-. .venv/bin/activate                 # Windows PowerShell: .venv\Scripts\Activate.ps1
+. .venv/bin/activate                 # Windows: see below
 python -m pip install .
 cd examples/parcel-team
 skillslice verify-suite skillslice.verify.json --pack rules
 ```
 
-It prints `"ok": true`: the six committed skills are what the rules produce.
+On Windows activate with `.venv\Scripts\Activate.ps1` in PowerShell or
+`.venv\Scripts\activate.bat` in cmd. If PowerShell answers that running scripts
+is disabled, use cmd.
+
+The last command prints `"ok": true`: the six committed skills are what the rules produce.
 Now add a word to `rules/logging.md` and run the last command again. It exits
 with 1 and names the three skills that contain this rule, each with the command
 that rebuilds it. The [example's README](examples/parcel-team/README.md)
@@ -55,8 +65,9 @@ continues from here.
 
 Make a directory `rules` in your project with these three files.
 
-`rules/pack.json` lists the cards. `tags` are free words for searching.
-`requires` names the cards that must come along:
+`rules/pack.json` lists the cards. `tags` are words for searching, written like
+the IDs: lowercase letters, digits and hyphens. `requires` names the cards that
+must come along:
 
 ```json
 [
@@ -67,7 +78,7 @@ Make a directory `rules` in your project with these three files.
 
 `rules/profiles.json` lists the kinds of work. Each one becomes a skill. The
 agent reads the description to decide whether it needs the skill, so say when
-to use it:
+to use it, in at most 1,024 characters:
 
 ```json
 {
@@ -82,7 +93,7 @@ The text of each card is in a file with its ID, here `rules/api-errors.md` and
 `rules/tenant-access.md`. Then check the rules and build the skill:
 
 ```sh
-skillslice audit --pack rules
+skillslice audit --pack rules          # every card is readable, every profile fits
 mkdir -p .claude/skills/skillslice-api-contract
 skillslice export --pack rules --profile api-contract --budget 5000 --output .claude/skills/skillslice-api-contract/SKILL.md
 ```
@@ -97,6 +108,11 @@ skillslice export --pack rules --profile api-contract --budget 5000 --output .cl
   `plan` shows a smaller number, because it counts the cards without the header
   of the file.
 - `export` does not overwrite a file. Delete the old one first.
+- One card and one built skill can each have at most 32 KiB, one profile can
+  name 12 cards, one pack can have 32 profiles.
+- If your team works on Windows, put `*.md text eol=lf` into `.gitattributes`
+  before the first export. Files are compared byte by byte, so other line ends
+  count as a difference.
 - For CI, list your skills in a file like
   [`skillslice.verify.json`](examples/parcel-team/skillslice.verify.json) and run
   `skillslice verify-suite`. It returns 0 if all are current, 1 if a skill is
@@ -107,6 +123,14 @@ A mistake in these files gives a message with the file, the line and the fix:
 ```text
 skillslice: rules/pack.json:3: card "tenant-access" requires "api-error", which is not in this file. Fix: did you mean "api-errors"? Otherwise add a card with that ID
 ```
+
+### If you already have skills
+
+Copy the text of each `SKILL.md` into a card. Leave out its header, both `---`
+lines and all between them: the description belongs in `profiles.json`, and
+SkillSlice writes a new header. Only the text of a card is copied. Scripts and other files next to
+the old `SKILL.md` do not come along, and `audit` names each link that will not
+work. Two skills that need the same text can then require one card.
 
 ## The bundled rules
 
@@ -189,7 +213,9 @@ by default or needed for the backend workflow.
 ## Evidence and limits
 
 - [Architecture and verification](docs/ARCHITECTURE.md)
-- [Reproducible measurements](docs/MEASUREMENTS.md)
+- [Reproducible measurements](docs/MEASUREMENTS.md) and [a count on 15 public
+  skills](docs/PUBLIC_SKILLS.md)
+- [Changes](CHANGELOG.md)
 - [Related projects](docs/RELATED_PROJECTS.md)
 - [Security model](SECURITY.md) and [contributing](CONTRIBUTING.md)
 

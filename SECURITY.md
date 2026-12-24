@@ -6,7 +6,8 @@ workspace, or install packs. A manual `--pack` input opens only the manifest
 and files named by validated IDs. Inspect a custom pack and its tokenizer
 before use; do not use a pack in a directory another user can modify while it
 is being read. POSIX no-follow, file-type, hard-link and size checks are
-defense in depth, not a boundary against a hostile local filesystem.
+defense in depth, not a boundary against a hostile local filesystem. The
+bundled cards may have several hard links, because `uv` installs files that way.
 
 Possible credentials matching a small set of high-signal patterns block
 rendering. This is not comprehensive secret detection. Plaintext skill

@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -80,6 +81,23 @@ class PackTests(unittest.TestCase):
             self.skipTest("hard links unavailable")
         with self.assertRaises(PackError):
             pack.body("a")
+
+    def test_bundled_rules_work_when_the_installer_made_hard_links(self):
+        # uv links the installed files to its cache instead of copying them.
+        cache, site = self.root / "cache", self.root / "site"
+        shutil.copytree(DEFAULT.parent, cache)
+        try:
+            shutil.copytree(cache, site / "skillslice", copy_function=os.link)
+        except (OSError, NotImplementedError):
+            self.skipTest("hard links unavailable")
+        got = subprocess.run(
+            [sys.executable, "-m", "skillslice.cli", "audit"],
+            env={**os.environ, "PYTHONPATH": str(site)},
+            cwd=self.root,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(got.returncode, 0, got.stderr)
 
     def test_invalid_local_profile_is_rejected(self):
         self.single()

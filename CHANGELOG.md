@@ -2,6 +2,13 @@
 
 Versions before 0.15.0 have no entries here; see the commits.
 
+## Not released yet
+
+Fixed:
+
+- The bundled rules work when `uv` installed the tool. It makes hard links from its
+  cache, and every command without `--pack` refused such files.
+
 ## 0.15.0
 
 Input that was accepted before and is refused now:

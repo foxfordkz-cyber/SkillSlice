@@ -535,6 +535,11 @@ def _read(path, *, max_bytes=MAX_FILE):
 UNREADABLE = "Unreadable or non-UTF-8 pack file"
 
 
+# uv installs by hard links from its cache, so the bundled cards can have several
+# links. They are as trusted as the code beside them.
+INSTALLED = Path(__file__).resolve().parent
+
+
 def read_bytes(path, *, max_bytes=MAX_FILE):
     """Read at most max_bytes + 1 bytes of a regular, single-link, non-symlink file."""
     if path.is_symlink():
@@ -551,7 +556,8 @@ def read_bytes(path, *, max_bytes=MAX_FILE):
         fd = os.open(path, flags)
         with os.fdopen(fd, "rb") as handle:
             info = os.fstat(handle.fileno())
-            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            linked = info.st_nlink != 1 and INSTALLED not in path.parents
+            if not stat.S_ISREG(info.st_mode) or linked:
                 raise located(
                     path,
                     None,

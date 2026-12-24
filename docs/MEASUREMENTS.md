@@ -13,8 +13,11 @@ use the same formatting, comparison unit, pack and code. The example measures
 the size of the context block, not API costs, latency or answer quality.
 
 ```sh
-skillslice compare --tag api --tag quality --budget 1100
+skillslice compare --bundled extended --tag api --tag quality --budget 1100
 ```
+
+Today the command selects the same three cards with 954 bytes, but its `load_all`
+is larger than the reference below: the catalog has grown from 12 to 100 cards.
 
 Reference 3,877 UTF-8 bytes; selected API, testing and CI cards 954 bytes
 (2,923 fewer, 75.4%). The review card did not fit the budget and was reported

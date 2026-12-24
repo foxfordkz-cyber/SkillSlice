@@ -18,6 +18,8 @@ Fixed:
   and exit code 2. Before, it ended in a traceback and exit code 1.
 - `verify-suite` reported every card in `missing_sections` for a skill that Git had
   checked out with Windows line ends, although no card was missing.
+- The example calls in the client guide work with the default rules. They named
+  cards and a profile of the optional catalog.
 
 ## 0.15.0
 

@@ -511,6 +511,9 @@ class DriftNoteTests(Workspace):
     def test_line_endings_are_named_as_the_only_difference(self):
         self.skill.write_bytes(self.skill.read_bytes().replace(b"\n", b"\r\n"))
         self.assertIn('Fix: add "*.md text eol=lf" to .gitattributes', self.notes())
+        # Every card is there, so the report must not call one missing.
+        report = json.loads(self.cli("verify-suite", self.inventory)[1])
+        self.assertEqual(report["exports"][0]["missing_sections"], [])
 
 
 @unittest.skipUnless(handle, "install .[mcp] to check the text an agent receives")

@@ -16,6 +16,8 @@ Fixed:
   cache, and every command without `--pack` refused such files.
 - A JSON file with a name defined twice and a syntax error below it gives a message
   and exit code 2. Before, it ended in a traceback and exit code 1.
+- `verify-suite` reported every card in `missing_sections` for a skill that Git had
+  checked out with Windows line ends, although no card was missing.
 
 ## 0.15.0
 

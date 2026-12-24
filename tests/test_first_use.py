@@ -4,17 +4,20 @@ The first class holds the mistakes of that first use, the second class what
 broke when the tool was attacked. The method is in docs/PUBLIC_SKILLS.md.
 """
 
+import io
 import json
 import os
 import re
 import subprocess
 import sys
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
 
-from test_error_messages import Workspace, run
+from test_error_messages import Workspace
 
 import skillslice
+from skillslice.cli import main
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -79,9 +82,11 @@ class FirstUseTests(Workspace):
         self.assertIn("Fix: ", err)
 
     def test_version(self):
-        self.assertEqual(
-            run("--version"), (0, f"skillslice {skillslice.__version__}\n", "")
-        )
+        out = io.StringIO()
+        with redirect_stdout(out), self.assertRaises(SystemExit) as stopped:
+            main(["--version"])
+        self.assertEqual(stopped.exception.code, 0)
+        self.assertEqual(out.getvalue(), f"skillslice {skillslice.__version__}\n")
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertIn(f"\n## {skillslice.__version__}\n", changelog)
 

@@ -31,3 +31,5 @@ jobs:
         run: skillslice verify-suite examples/parcel-team/skillslice.verify.json --pack examples/parcel-team/rules
       - name: Example team, the committed measurement is what the script counts
         run: python scripts/measure_tasks.py --check
+      - name: Size, completeness and drift, checked on a wheel outside the checkout
+        run: python scripts/reviewer_check.py

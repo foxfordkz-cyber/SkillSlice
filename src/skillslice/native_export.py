@@ -71,7 +71,7 @@ RELATIVE_LINK = re.compile(
 def link_notes(pack, name: str, body: str):
     """Name every link that works beside the card but not beside SKILL.md."""
     fenced = False
-    for number, line in enumerate(body.splitlines(), 1):
+    for number, line in enumerate(body.split("\n"), 1):
         if line.lstrip().startswith("```"):
             fenced = not fenced
         elif not fenced:

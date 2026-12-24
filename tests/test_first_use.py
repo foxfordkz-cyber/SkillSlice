@@ -4,6 +4,7 @@ The first class holds the mistakes of that first use, the second class what
 broke when the tool was attacked. The method is in docs/PUBLIC_SKILLS.md.
 """
 
+import importlib.util
 import io
 import json
 import os
@@ -89,6 +90,33 @@ class FirstUseTests(Workspace):
         self.assertEqual(out.getvalue(), f"skillslice {skillslice.__version__}\n")
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
         self.assertIn(f"\n## {skillslice.__version__}\n", changelog)
+
+
+class PublicCountTests(Workspace):
+    def test_required_cards_are_counted_and_a_refused_skill_is_not_hidden(self):
+        path = ROOT / "scripts" / "measure_public_skills.py"
+        spec = importlib.util.spec_from_file_location("measure_public_skills", path)
+        script = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(script)
+        for name, text in {
+            "a": "**REQUIRED:** superpowers:b\nSee superpowers:c.",
+            "b": "Правило",
+            "c": "x" * 32_700,
+        }.items():
+            (self.root / "set" / name).mkdir(parents=True)
+            (self.root / "set" / name / "SKILL.md").write_bytes(
+                f"---\r\nname: {name}\r\ndescription: d\r\n---\r\n{text}\r\n".encode()
+            )
+        listing, whole, rows = script.measure(self.root / "set")
+        self.assertEqual(listing, 3 * len("a: d\n"))
+        self.assertEqual(
+            [(name, cards, built) for name, cards, _, _, built in rows],
+            [("a", 2, True), ("b", 1, True), ("c", 1, False)],
+        )
+        self.assertGreater(whole, 32_700)
+        text = script.report(listing, whole, rows)
+        self.assertIn("refused: over 32,768", text)
+        self.assertIn("median of the 2 that were built", text)
 
 
 class AttackTests(Workspace):

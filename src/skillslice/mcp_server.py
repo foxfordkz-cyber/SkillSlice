@@ -7,7 +7,7 @@ from mcp import types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
-from .core import MAX_PACK, PackError, byte_count, plan, valid
+from .core import MAX_PACK, Pack, PackError, byte_count, plan, valid
 from .routing import assess
 
 MAX_BYTES = 32768
@@ -146,7 +146,8 @@ def build_server(pack, count=byte_count, unit="utf8_bytes"):
         if name != SLICE:
             return response("Unknown tool", error=True)
         try:
-            return response(handle(pack, count, args))
+            # Read again: the rules may have changed since the server started.
+            return response(handle(Pack.load(pack.root), count, args))
         except PackError as exc:
             # The public text has no local path and no echoed argument.
             return response(exc.public, error=True)

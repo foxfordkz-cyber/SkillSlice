@@ -20,6 +20,9 @@ Fixed:
   checked out with Windows line ends, although no card was missing.
 - The example calls in the client guide work with the default rules. They named
   cards and a profile of the optional catalog.
+- The MCP server reads `pack.json` and `profiles.json` again for every call. Before,
+  it kept the ones from its start: a card that a changed rule now requires was
+  missing, and a digest was still confirmed as unchanged.
 
 ## 0.15.0
 

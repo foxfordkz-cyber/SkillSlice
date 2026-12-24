@@ -135,3 +135,43 @@ class CustomPackMCPTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(
                     real.content[0].text, plan(p, 2000, explicit=("deliver",)).text
                 )
+
+    async def test_a_running_server_sees_a_changed_pack(self):
+        with (
+            tempfile.TemporaryDirectory() as folder,
+            tempfile.TemporaryFile(mode="w+", encoding="utf-8") as logs,
+        ):
+            root = Path(folder)
+            make_pack(root)
+            api = StdioServerParameters(
+                command=sys.executable,
+                args=["-m", "skillslice.cli", "--pack", str(root), "serve"],
+                env={k: v for k, v in os.environ.items() if k == "PYTHONPATH"},
+            )
+            async with (
+                stdio_client(api, errlog=logs) as (read, write),
+                ClientSession(read, write, timedelta(seconds=5)) as session,
+            ):
+                await session.initialize()
+
+                async def load(have):
+                    call = {"profile": "orchid", "budget": 2000, "have": have}
+                    return await session.call_tool("load_context", call)
+
+                first = (await load("new")).content[0].text
+                digest = first.split("\n")[0].removeprefix("Digest: ")
+                self.assertIn("Unchanged", (await load(digest)).content[0].text)
+
+                # The profile now needs one more card.
+                (root / "audit.md").write_text("Log the actor.\n", encoding="utf-8")
+                cards = json.loads((root / "pack.json").read_text(encoding="utf-8"))
+                cards[1]["requires"].append("audit")
+                cards.append({"id": "audit", "tags": [], "requires": []})
+                (root / "pack.json").write_text(json.dumps(cards), encoding="utf-8")
+                self.assertIn("## audit\n", (await load(digest)).content[0].text)
+
+                # A broken pack is an error, not the rules of yesterday.
+                (root / "pack.json").write_text("[", encoding="utf-8")
+                broken = await load(digest)
+                self.assertTrue(broken.isError)
+                self.assertEqual(broken.content[0].text, "Cannot load pack manifest")
